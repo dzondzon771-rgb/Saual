@@ -1,0 +1,117 @@
+@page "/report/{id?}"
+@model ReportModel
+@{
+    ViewData["Nav"]="reports"; ViewData["Title"]="Қорытынды есеп";
+    var s=Model.Survey;
+}
+<a class="back no-print" href="/">@Icon("arrow-left",16) Сауалнамалар</a>
+<div class="line page-head">
+    <h1>Қорытынды есеп</h1>
+    @if (s!=null) {
+        <div class="actions no-print">
+            <details class="menu">
+                <summary class="btn outline">@Icon("file-spreadsheet",18) CSV жүктеу @Icon("chevron-down",16)</summary>
+                <div class="pop">
+                    <a asp-page-handler="Csv" asp-route-id="@s.Id">@Icon("chart-column",17) Жиынтық есеп</a>
+                    <a asp-page-handler="Csv" asp-route-id="@s.Id" asp-route-details="true">@Icon("table-2",17) Жеке жауаптар</a>
+                </div>
+            </details>
+            <button class="btn primary" id="print" title="Басып шығару терезесінде PDF ретінде сақтаңыз">@Icon("printer",18) Басып шығару / PDF</button>
+        </div>
+    }
+</div>
+@if (s==null){
+    <div class="card empty"><h2>Әзірге есеп жоқ</h2><a class="btn primary" asp-page="/Editor">Сауалнама құру</a></div>
+}
+else
+{
+    var theme=Labels.Themes[s.Form.Theme];
+    var latest=Model.Rows.FirstOrDefault();
+    var summary=Model.Items.First(x=>x.Id==s.Id);
+    <section class="card padded report-head">
+        <div class="line">
+            <div class="report-name">
+                <span class="tile @theme.Color">@Icon(theme.Icon,24)</span>
+                <select aria-label="Сауалнаманы таңдау" id="pickReport" class="no-print">
+                    @foreach(var item in Model.Items) {
+                        <option value="@item.Id" selected="@(item.Id==s.Id)">@item.Title</option>
+                    }
+                </select>
+                <h2 class="only-print">@s.Form.Title</h2>
+            </div>
+            <div class="actions no-print">
+                @if(s.Total==0){<a asp-page="/Editor" asp-route-id="@s.Id" class="btn outline small">@Icon("square-pen",16) Өңдеу</a>}
+                @if(s.State==SurveyState.Live)
+                {
+                    <a class="btn outline small" asp-page="/Answer" asp-route-id="@s.Id" target="_blank" rel="noopener">@Icon("send",16) Жауап беру</a>
+                    <button class="btn outline small" data-share="@s.Id" data-title="@s.Form.Title">@Icon("link-2",16) Сілтеме</button>
+                }
+                else{
+                    <form asp-page="/Index" asp-page-handler="Manage" method="post">
+                        <input type="hidden" name="id" value="@s.Id"/><input type="hidden" name="revision" value="@s.Revision"/>
+                        <input type="hidden" name="back" value="true"/>
+                        <button class="btn primary small" name="command" value="open">@Icon("circle-play",16) @(s.State==SurveyState.Draft?"Жариялау":"Қайта ашу")</button>
+                    </form>
+                }
+                <partial name="_Actions" model="summary"/>
+            </div>
+        </div>
+        <div class="report-stats">
+            <span class="status @StateClass(s.State)">@s.State.Kk()</span>
+            <span>@Icon("users",17) @s.Total жауап</span>
+            <span>@Icon("clipboard-list",17) @s.Form.Questions.Length сұрақ</span>
+            @if (latest!=null){<span>@Icon("clock-3",16) Соңғы жауап @DateStamp(latest.Time) @latest.Time.ToString("HH:mm")</span>}
+            @if (s.Sample) {<span class="sample-label">Үлгі деректері</span>}
+        </div>
+        @if(s.Form.Description!=""){<p class="preserve">@s.Form.Description</p>}
+        <p class="only-print">Saual · Есеп жасалған күн @DateStamp(Labels.Now) · UTC+5</p>
+    </section>
+
+    if(s.Total==0)
+    {
+        <div class="notice">@Icon("info",19) @(s.State==SurveyState.Draft?"Сауалнама жоба ретінде сақталды. Жауап жинау үшін оны жариялаңыз.":"Әзірге жауап жоқ. Алғашқы жауап қабылданғанда нәтиже осы жерде көрінеді.")</div>
+    }
+    <div class="line group-head"><h2>Сұрақтар бойынша нәтиже</h2><button class="text-button no-print" data-refresh>@Icon("activity",17) Жаңарту</button></div>
+    <p class="explanation">Әр нұсқаның үлесі осы сұраққа жауап бергендер санына қатысты есептелді. Бірнеше нұсқаны таңдауға болатын сұрақта үлестер қосындысы 100%-дан асуы мүмкін.</p>
+    <div class="results">
+    @for(int i=0;i<Model.Results.Length;i++)
+    {
+        var r=Model.Results[i];
+        <section class="card padded result">
+            <h3><span>@(i+1).</span> @r.Question.Text</h3>
+            <div class="metadata"><span>@r.Question.Kind.Kk()</span><span>@r.Answered жауап</span>@if(r.Skipped!=0){<span>@r.Skipped адам өткізіп жіберді</span>}</div>
+            @if (r.Question.Kind==Kind.Text)
+            {
+                if(r.Answered==0){<p class="muted">Жазбаша жауап жоқ.</p>}
+                else {
+                    <div class="comments">
+                        @foreach(var text in r.Comments){<p class="preserve">@text</p>}
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="distribution">
+                    @foreach(var part in r.Distribution){
+                        <div class="part">
+                            <div class="line"><span>@part.Label</span><div><span class="muted">@part.Count</span><strong>@part.Percent.ToString("0.#")%</strong></div></div>
+                            <div class="track"><div style="width:@Css(part.Percent)"></div></div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    }
+    </div>
+    if(s.Total>0)
+    {
+        <section class="card padded conclusion">
+            <h2>@Icon("clipboard-check",22) Қорытынды</h2>
+            <ol>
+                @foreach(var result in Model.Results){
+                    <li><strong>@result.Question.Text</strong> @result.Conclusion()</li>
+                }
+            </ol>
+        </section>
+    }
+}

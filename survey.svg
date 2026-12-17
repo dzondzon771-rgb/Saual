@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 216" fill="none">
+<defs>
+  <linearGradient id="board" x1=".12" x2=".91" y2=".95"><stop stop-color="#8db1ff"/><stop offset=".39" stop-color="#5480ff"/><stop offset="1" stop-color="#2342d9"/></linearGradient>
+  <linearGradient id="edge" x2=".5" y2=".92"><stop stop-color="#7294f5"/><stop offset="1" stop-color="#1f39c4"/></linearGradient>
+  <linearGradient id="page" x1=".38" x2=".67" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#edf2ff"/></linearGradient>
+  <linearGradient id="ink" x2=".93" y2=".7"><stop stop-color="#ccdcff"/><stop offset="1" stop-color="#afc2f1"/></linearGradient>
+  <linearGradient id="clip" x1=".7" x2=".76" y2="1"><stop stop-color="#4779ff"/><stop offset="1" stop-color="#263cd2"/></linearGradient>
+  <linearGradient id="pine" x1=".2" y1="0" x2=".73" y2="1"><stop stop-color="#80f5d4"/><stop offset=".5" stop-color="#36d6b7"/><stop offset="1" stop-color="#04b59f"/></linearGradient>
+  <linearGradient id="pie" x1=".28" y1="0" x2=".82" y2="1"><stop stop-color="#b29cff"/><stop offset=".55" stop-color="#9677fc"/><stop offset="1" stop-color="#8257ee"/></linearGradient>
+  <linearGradient id="gold" x1="0" x2="1"><stop stop-color="#ffa522"/><stop offset=".23" stop-color="#ffcc50"/><stop offset=".42" stop-color="#ffdf71"/><stop offset=".66" stop-color="#ffc038"/><stop offset="1" stop-color="#fd9912"/></linearGradient>
+  <linearGradient id="silver" x1="0" x2="1"><stop stop-color="#afbff3"/><stop offset=".42" stop-color="#fdfdff"/><stop offset="1" stop-color="#a3b2eb"/></linearGradient>
+  <linearGradient id="coral"><stop stop-color="#ff776d"/><stop offset=".38" stop-color="#ffaca5"/><stop offset="1" stop-color="#fa6356"/></linearGradient>
+  <linearGradient id="wood" x2="1"><stop stop-color="#ffe4ba"/><stop offset="1" stop-color="#ffa96b"/></linearGradient>
+  <radialGradient id="orb" cx=".3" cy=".17" r=".85"><stop stop-color="#bdcbff"/><stop offset="1" stop-color="#6587ff"/></radialGradient>
+  <filter id="big" x="-60%" y="-50%" width="250%" height="230%"><feDropShadow dx="4" dy="11" stdDeviation="10" flood-color="#485fd5" flood-opacity=".25"/></filter>
+  <filter id="small" x="-80%" y="-70%" width="280%" height="260%"><feDropShadow dx="1.5" dy="5" stdDeviation="4" flood-color="#1835ac" flood-opacity=".22"/></filter>
+  <path id="wave" d="M0 225C100 200 115 74 247 94S497 238 623 21"/>
+  <path id="star" d="M0-11Q1.6-1.5 10 0 1.6 1.5 0 11-1.6 1.5-10 0-1.6-1.5 0-11"/>
+  <g id="row">
+    <rect width="19" height="19" rx="5" fill="url(#board)"/>
+    <path d="m4.3 9.6 3.5 3.5 7-7" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="28" y="2" width="68" height="5.5" rx="2.75" fill="url(#ink)"/>
+    <rect x="28" y="12" width="47" height="4.5" rx="2.25" fill="#d7e1fb"/>
+  </g>
+</defs>
+<g stroke="#fff" stroke-width="1.3" opacity=".55">
+  <use href="#wave"/><use href="#wave" y="9"/><use href="#wave" y="18"/><use href="#wave" y="27"/><use href="#wave" y="36"/><use href="#wave" y="45"/><use href="#wave" y="54"/><use href="#wave" y="63"/><use href="#wave" y="72"/>
+</g>
+<ellipse cx="357" cy="116" rx="207" ry="77" stroke="#fff" stroke-width="1.8" stroke-dasharray="4 7" stroke-linecap="round" transform="rotate(-16 357 116)" opacity=".92"/>
+<circle cx="509" cy="50" r="7.6" fill="url(#orb)"/>
+<circle cx="173" cy="138" r="4.3" fill="#9eb7ff"/>
+<circle cx="255" cy="29" r="3.3" fill="#9dafff"/>
+<circle cx="560" cy="141" r="3.6" fill="white"/>
+<use href="#star" x="171" y="80" fill="#7494ff"/>
+<use href="#star" fill="white" transform="translate(444 28) scale(.86)"/>
+<use href="#star" fill="#99a6fd" transform="translate(248 169) scale(.82)"/>
+<use href="#star" fill="#fff" transform="translate(536 93) scale(1.4)"/>
+<g transform="translate(355 107) scale(.911) translate(-355 -107)">
+<g transform="translate(284 25) rotate(11 70 84) skewX(-4)" filter="url(#big)">
+  <rect x="4" y="4" width="145" height="170" rx="17" fill="url(#edge)"/>
+  <rect width="145" height="170" rx="16" fill="url(#board)" stroke="#95afff"/>
+  <rect x="12" y="15" width="122" height="145" rx="10" fill="#b7c9ff"/>
+  <rect x="11" y="12" width="122" height="145" rx="10" fill="url(#page)"/>
+  <rect x="26" y="34" width="67" height="7" rx="3.5" fill="#829ef5"/>
+  <use href="#row" x="25" y="54"/><use href="#row" x="25" y="85"/>
+  <rect x="25" y="116" width="19" height="19" rx="5" fill="#d6e2ff"/>
+  <rect x="53" y="118" width="67" height="5.5" rx="2.75" fill="url(#ink)"/>
+  <rect x="53" y="128" width="41" height="4.5" rx="2.25" fill="#dae4ff"/>
+  <g filter="url(#small)">
+    <path d="M46 6Q46 1 51 1H61a11 11 0 0 1 22 0h10q6 0 6 6v7q0 6-6 6H51q-5 0-5-6Z" fill="#1f3eca"/>
+    <path d="M45 4Q45-2 51-2H61a11 11 0 0 1 22 0h10q5 0 5 6v7q0 6-5 6H51q-6 0-6-6Z" fill="url(#clip)" stroke="#82acff" stroke-width=".9"/>
+    <circle cx="72" cy="-2" r="4" fill="#dbe4ff"/>
+  </g>
+</g>
+<g transform="translate(242 86) rotate(-13) scale(.95)" filter="url(#big)">
+  <circle cx="1" cy="4" r="36" fill="#0faaa6"/><circle r="36" fill="url(#pine)" stroke="#a4ffeb" stroke-width="1.5"/>
+  <path d="m-16 1 10 10L16-10" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#small)"/>
+</g>
+<g transform="translate(470 144) rotate(11)" filter="url(#big)">
+    <circle cy="6" r="33" stroke="#6440ca" stroke-width="19" stroke-dasharray="151 80" transform="rotate(9 0 6)"/>
+    <circle cy="5" r="33" stroke="#4a5ae8" stroke-width="19" stroke-dasharray="46 162" transform="rotate(-77 0 5)"/>
+    <circle r="33" stroke="url(#pie)" stroke-width="19" stroke-dasharray="151 80" transform="rotate(9)"/>
+    <circle r="33" stroke="url(#board)" stroke-width="19" stroke-dasharray="46 162" transform="rotate(-77)"/>
+    <path d="M-40 9a41 41 0 0 1 32-49" stroke="#e6d9ff" stroke-linecap="round" opacity=".6"/>
+</g>
+<g transform="translate(445 30) rotate(34)" filter="url(#small)">
+  <rect x="0" y="0" width="22" height="28" rx="8" fill="url(#coral)"/>
+  <path d="M0 19H22V130L11 159 0 130Z" fill="url(#wood)"/>
+  <path d="M0 24H22V131Q18 126 15 131Q11 125 7 131Q4 126 0 131Z" fill="url(#gold)"/>
+  <path d="M0 24H22V131Q18 126 15 131V24Z" fill="#eb8227" opacity=".48"/>
+  <rect x="-.5" y="14" width="23" height="14" rx="2.5" fill="url(#silver)"/>
+  <path d="m7 148 8 0-3 10q-1 2-2 0Z" fill="#2e3169"/>
+</g>
+</g>
+</svg>

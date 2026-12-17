@@ -1,0 +1,72 @@
+@page "/"
+@model IndexModel
+@{
+    ViewData["Title"]="Сауалнамалар";
+    var items=Model.Items;
+    var live=items.Count(i=>i.State==SurveyState.Live);
+    var total=items.Sum(i=>i.Total);
+    var today=items.Sum(i=>i.Today);
+}
+<section class="hero">
+    <div>
+        <h1>Менің сауалнамаларым</h1>
+        <p>Сауалнама құрыңыз, жауап жинаңыз және нәтижелерді талдаңыз.</p>
+        <a asp-page="/Editor" class="btn primary">@Icon("plus",21) Жаңа сауалнама</a>
+    </div>
+    <img class="hero-art" alt="" src="/survey.svg" />
+</section>
+<div class="metrics">
+    @foreach(var card in new[]{("clipboard-list","blue","Барлық сауалнама",items.Count),("activity","teal","Белсенді сауалнама",live),("users","purple","Барлық жауап",total),("calendar-check","amber","Бүгінгі жауаптар",today)})
+    {
+        <div class="metric card"><span class="tile @card.Item2">@Icon(card.Item1,24)</span><div><span>@card.Item3</span><strong>@card.Item4</strong></div></div>
+    }
+</div>
+<section class="card panel" aria-label="Сауалнамалар тізімі">
+    <div class="toolbar">
+        <div class="filters" role="group" aria-label="Күйі бойынша сүзу">
+            <button class="active" data-filter="all" aria-pressed="true">Барлығы <span>@items.Count</span></button>
+            @foreach(var state in new[]{SurveyState.Live,SurveyState.Draft,SurveyState.Closed}){
+                <button data-filter="@StateClass(state)" aria-pressed="false">@(state==SurveyState.Draft?"Жобалар":state.Kk()) <span>@items.Count(i=>i.State==state)</span></button>
+            }
+        </div>
+        <div class="tools">
+            <label class="search">@Icon("search",18)<input type="search" id="search" placeholder="Сауалнама іздеу" aria-label="Сауалнама іздеу"/></label>
+            <details class="menu">
+                <summary class="square sort" aria-label="Сұрыптау" title="Сұрыптау">@Icon("arrow-up-down",18)</summary>
+                <div class="pop" id="sortMenu">
+                    <button class="selected" data-sort="new">Алдымен жаңалары</button>
+                    <button data-sort="old">Алдымен ескілері</button>
+                    <button data-sort="count">Жауап саны бойынша</button>
+                    <button data-sort="az">Атауы бойынша</button>
+                </div>
+            </details>
+        </div>
+    </div>
+    <table class="listing">
+        <thead><tr><th>Сауалнама атауы</th><th>Күйі</th><th>Сұрақтар</th><th>Жауаптар</th><th>Құрылған күні</th><th aria-label="Әрекеттер"></th></tr></thead>
+        <tbody id="surveys">
+        @foreach(var item in items){
+            var theme=Labels.Themes[item.Theme];
+            <tr data-state="@StateClass(item.State)" data-count="@item.Total" data-title="@item.Title">
+                <td><a asp-page="/Report" asp-route-id="@item.Id" class="item-title"><span class="tile @theme.Color">@Icon(theme.Icon,21)</span><span>@item.Title</span></a></td>
+                <td><span class="status @StateClass(item.State)">@item.State.Kk()</span></td>
+                <td class="count">@item.Questions<span> сұрақ</span></td>
+                <td class="count total">@item.Total<span> жауап</span></td>
+                <td class="date">@DateStamp(item.Created)</td>
+                <td><div class="row-actions">
+                    <a class="square" asp-page="/Report" asp-route-id="@item.Id" title="Нәтижелер" aria-label="@item.Title · Нәтижелер">@Icon("chart-no-axes-column",20)</a>
+                    <partial name="_Actions" model="item"/>
+                </div></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <div class="empty" id="empty" hidden="@(items.Count!=0)">
+        @Icon("inbox",38)
+        @if(items.Count==0){<h3>Сауалнама әлі жоқ</h3><a class="btn primary" asp-page="/Editor">Сауалнама құру</a>}
+        else{<h3>Сауалнама табылмады</h3><button class="btn outline" id="clear">Сүзгіні тазарту</button>}
+    </div>
+    @if (items.Any(i=>i.Sample)){
+        <div class="sample-note">@Icon("info",16) <span>Тізімде @items.Count(i=>i.Sample) үлгі сауалнама бар. Олардың нәтижелері көрсетуге арналған.</span></div>
+    }
+</section>

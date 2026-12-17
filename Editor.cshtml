@@ -1,0 +1,79 @@
+@page "/editor/{id?}"
+@model EditorModel
+@{
+    ViewData["Title"]=Model.Original==null?"Жаңа сауалнама":"Сауалнаманы өңдеу";
+}
+<form method="post" id="editor" class="editor">
+    <input type="hidden" name="revision" value="@(Model.Original?.Revision??0)" />
+    <input type="hidden" name="payload" id="payload" value="@System.Text.Json.JsonSerializer.Serialize(Model.Form,new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))" />
+    <a class="back" href="/">@Icon("arrow-left",16) Сауалнамалар</a>
+    <div class="line page-head">
+        <h1>@ViewData["Title"]</h1>
+        <div class="actions">
+            <button type="button" class="btn outline" id="preview">@Icon("eye",17) Алдын ала көру</button>
+            @if (Model.Original==null || Model.Original.State==SurveyState.Draft)
+            {
+                <button class="btn outline" name="publish" value="false">@Icon("save",17) Жобаны сақтау</button>
+                <button class="btn primary" name="publish" value="true">@Icon("send",17) Жариялау</button>
+            }
+            else
+            {
+                <button class="btn primary" name="publish" value="false">@Icon("save",17) Сақтау</button>
+            }
+        </div>
+    </div>
+    @if(Model.Error!=null){ <p class="error" role="alert">@Model.Error</p> }
+    <section class="card padded intro">
+        <label class="field">Сауалнама атауы <input id="survey-title" required maxlength="120" placeholder="Мысалы, студенттердің бос уақыты" value="@Model.Form.Title" /></label>
+        <label class="field">Сипаттама <textarea maxlength="600" id="description" rows="2" placeholder="Сауалнаманың мақсатын қысқаша түсіндіріңіз">@Model.Form.Description</textarea></label>
+        <div class="field">Белгіше
+            <div class="choices">
+                @foreach(var t in Labels.Themes){
+                    <label class="tile @t.Value.Color" title="@t.Value.Title">
+                    <input type="radio" name="theme" value="@t.Key" checked="@(t.Key==Model.Form.Theme)" aria-label="@t.Value.Title" />@Icon(t.Value.Icon,22)</label>
+                }
+            </div>
+        </div>
+    </section>
+    <div class="line group-head"><h2>Сұрақтар <span class="counter" id="questionCount"></span></h2><span class="muted">Ең көбі 50 сұрақ</span></div>
+    <div id="questions"></div>
+    <button type="button" class="add-question" id="addQuestion">@Icon("plus",21) Сұрақ қосу</button>
+</form>
+
+<template id="question-template">
+    <section class="card padded edit-question">
+        <div class="line">
+            <strong class="q-label"></strong>
+            <span class="actions compact">
+                <button type="button" class="square" data-move="-1" title="Жоғары" aria-label="Жоғары">@Icon("arrow-up",18)</button>
+                <button type="button" class="square" data-move="1" title="Төмен" aria-label="Төмен">@Icon("arrow-down",18)</button>
+                <button type="button" class="square" data-clone title="Көшірме жасау" aria-label="Көшірме жасау">@Icon("copy",17)</button>
+                <button type="button" class="square remove" data-remove title="Сұрақты жою" aria-label="Сұрақты жою">@Icon("trash-2",17)</button>
+            </span>
+        </div>
+        <div class="question-line">
+            <input class="prompt" required maxlength="300" aria-label="Сұрақ мәтіні" placeholder="Сұрағыңызды жазыңыз"/>
+            <select class="kind" aria-label="Сұрақ түрі">
+                <option value="0">Бір жауап</option><option value="1">Бірнеше жауап</option>
+                <option value="2">Бағалау (1–5)</option><option value="3">Ашық сұрақ</option>
+            </select>
+        </div>
+        <div class="options"></div>
+        <button type="button" class="text-button" data-option>@Icon("plus",17) Нұсқа қосу</button>
+        <div class="scale" hidden><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+        <p class="muted written" hidden>Қатысушы өз жауабын мәтін түрінде жазады (2000 таңбаға дейін).</p>
+        <div class="required-line"><label class="switch"><input type="checkbox" class="required"/><i></i> Міндетті сұрақ</label></div>
+    </section>
+</template>
+<template id="option-template">
+    <div class="option">
+        <i></i><input maxlength="150" required aria-label="Жауап нұсқасы" />
+        <button type="button" class="square remove" title="Нұсқаны жою" aria-label="Нұсқаны жою">@Icon("x",17)</button>
+    </div>
+</template>
+<dialog id="previewDialog" class="preview-dialog">
+    <div class="line"><h2>Алдын ала көру</h2><button class="square" data-close aria-label="Жабу">@Icon("x")</button></div>
+    <p class="muted">Бұл режимде жауаптар сақталмайды.</p>
+    <div id="previewContents"></div>
+</dialog>
+@section Scripts { <script defer src="/editor.js" asp-append-version="true"></script> }
