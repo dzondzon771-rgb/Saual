@@ -7,7 +7,7 @@ public record AccountSummary(string Id,string Login,string DisplayName,string Ro
 public sealed class AccountStore(string path)
 {
     readonly PasswordHasher<Account> hasher=new();
-    public const string OwnerLogin="saual_owner_7d91";
+    public const string OwnerLogin="admin67";
     const string OwnerId="saual-platform-owner";
     static Account ReadAccount(System.Data.Common.DbDataReader r)=>new(r.GetString(0),r.GetString(1),r.GetString(2),r.GetString(3),r.GetString(4),Database.Int(r,5)!=0);
     public void Initialize(string? ownerPassword)
@@ -35,8 +35,17 @@ public sealed class AccountStore(string path)
                     db.Run("INSERT INTO Accounts(Id,Login,DisplayName,PasswordHash,RoleName,Blocked) VALUES(@p0,@p1,@p2,@p3,'SuperAdmin',0)",root.Id,root.Login,root.DisplayName,hasher.HashPassword(root,ownerPassword));
                 }
             }
-            else if(hasher.VerifyHashedPassword(root,root.PasswordHash,ownerPassword)==PasswordVerificationResult.Failed)
-                db.Run("UPDATE Accounts SET PasswordHash=@p0 WHERE Id=@p1",hasher.HashPassword(root,ownerPassword),OwnerId);
+            else
+            {
+                if(root.Login!=OwnerLogin)
+                {
+                    if(db.Read("SELECT 1 FROM Accounts WHERE Login=@p0 AND Id<>@p1",r=>true,OwnerLogin,OwnerId).Any())
+                        throw new InvalidOperationException("Requested owner login is already in use.");
+                    db.Run("UPDATE Accounts SET Login=@p0 WHERE Id=@p1",OwnerLogin,OwnerId);
+                }
+                if(hasher.VerifyHashedPassword(root,root.PasswordHash,ownerPassword)==PasswordVerificationResult.Failed)
+                    db.Run("UPDATE Accounts SET PasswordHash=@p0 WHERE Id=@p1",hasher.HashPassword(root,ownerPassword),OwnerId);
+            }
         }
         db.Commit();
     }
