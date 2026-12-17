@@ -40,6 +40,10 @@ internal sealed class Database : IDisposable
     public void Dispose() { transaction.Dispose(); connection.Dispose(); }
 
     public const string Schema = """
+        CREATE TABLE IF NOT EXISTS Accounts(
+          Id TEXT PRIMARY KEY, Name TEXT NOT NULL, Email TEXT NOT NULL, EmailKey TEXT NOT NULL UNIQUE,
+          PasswordHash TEXT NOT NULL, Role TEXT NOT NULL CHECK(Role IN ('student','teacher'))
+        );
         CREATE TABLE IF NOT EXISTS Surveys(
           Id TEXT PRIMARY KEY, Title TEXT NOT NULL, Description TEXT NOT NULL, Theme TEXT NOT NULL,
           State INTEGER NOT NULL CHECK (State BETWEEN 0 AND 2), Revision INTEGER NOT NULL,

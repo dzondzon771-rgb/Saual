@@ -10,7 +10,7 @@ public record Result(Question Question, int Answered, int Skipped, Share[] Distr
     {
         if (Answered == 0) return "Бұл сұраққа жауап берілген жоқ.";
         if (Average.HasValue) return $"Орташа баға 5 балдың {Average:0.##} балын құрады.";
-        if (Question.Kind == Kind.Text) return $"{Answered} жазбаша жауап түсті.";
+        if (Question.IsWritten) return $"{Answered} жазбаша жауап түсті.";
         var winners = Distribution.Where(x => x.Count == Distribution.Max(c=>c.Count)).ToList();
         if (winners.Count > 1) return $"{winners.Count} нұсқа бірдей ең жоғары үлес алды ({winners[0].Percent:0.#}%).";
         var top = winners[0];

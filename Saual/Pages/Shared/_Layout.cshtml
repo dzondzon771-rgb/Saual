@@ -1,6 +1,12 @@
 @{
     string current=ViewData["Nav"] as string ?? "surveys";
     bool simple=ViewData["Simple"] is true;
+    bool landing=ViewData["Landing"] is true;
+    bool account=ViewData["Account"] is true;
+    bool catalog=ViewData["Catalog"] is true;
+    bool signedIn=User.Identity?.IsAuthenticated == true;
+    var name=User.Identity?.Name ?? "";
+    var role=User.IsInRole("student") ? "Студент" : User.IsInRole("teacher") ? "Оқытушы" : "Әкімші";
     string? alert=TempData["Alert"] as string;
     string? message=TempData["Notice"] as string;
 }
@@ -9,22 +15,42 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>@ViewData["Title"] · Saual</title>
+    <title>@ViewData["Title"] · Polytech Survey</title>
     <link rel="icon" href="/logo.svg" />
     <link rel="stylesheet" href="/fonts/inter.css" />
     <link rel="stylesheet" href="/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/polytech.css" asp-append-version="true" />
     <script defer src="/app.js" asp-append-version="true"></script>
 </head>
-<body class="@(simple?"simple":"")">
+<body class="@(simple?"simple":"") @(landing?"landing":"")">
+@if (landing || catalog)
+{
+    <header class="public-header">
+        <div class="page-width">
+            <partial name="_Brand" />
+            <nav aria-label="Негізгі мәзір">
+                <a href="/#features">Мүмкіндіктер</a>
+                <a href="/#steps">Қалай жұмыс істейді</a>
+                <a asp-page="/Catalog">Каталог</a>
+            </nav>
+            <div class="header-actions">
+                @if (signedIn) {
+                    <a class="btn primary" asp-page="/Index">Жеке кабинет</a>
+                } else {
+                    <a href="/auth/login">Жүйеге кіру</a>
+                    <a href="/auth/sign-up" class="btn primary">Тіркелу</a>
+                }
+            </div>
+        </div>
+    </header>
+}
+else if (!account)
+{
 <header class="top">
     <div class="wrap bar">
-        @if (simple)
+        <partial name="_Brand" />
+        @if (!simple)
         {
-            <a class="brand" asp-page="/Home"><img src="/logo.svg" width="38" height="38" alt="" />Saual</a>
-        }
-        else
-        {
-            <a class="brand" asp-page="/Index"><img src="/logo.svg" width="38" height="38" alt="" />Saual</a>
             <nav>
                 <a class="@(current=="surveys"?"active":"")" asp-page="/Index">@Icon("clipboard-list",18) Сауалнамалар</a>
                 <a class="@(current=="analytics"?"active":"")" href="/analytics">@Icon("chart-no-axes-combined",19) Талдау</a>
@@ -34,7 +60,7 @@
                 <button type="button" class="square" data-dialog="help" aria-label="Анықтама" title="Анықтама">@Icon("circle-help",22)</button>
                 <i class="sep"></i>
                 <details class="menu">
-                    <summary class="profile"><span class="avatar">Ә</span><span class="profile-name">Әкімші</span>@Icon("chevron-down",16)</summary>
+                    <summary class="profile"><span class="avatar">@System.Globalization.StringInfo.GetNextTextElement(name).ToUpper()</span><span class="profile-name">@name</span>@Icon("chevron-down",16)</summary>
                     <div class="pop">
                         <a asp-page="/Home">@Icon("external-link",17) Басты бет</a>
                         <button data-dialog="profile">@Icon("user-round",17) Профиль</button>
@@ -48,16 +74,17 @@
         }
     </div>
 </header>
+}
 @if (message!=null || alert!=null)
 {
     <aside class="toast @(alert!=null?"bad":"")" role="status">@Icon(alert!=null?"circle-alert":"circle-check",19)<span>@(alert??message)</span><button class="square" data-dismiss aria-label="Жабу">@Icon("x",16)</button></aside>
 }
-<main class="wrap">
+<main class="@(landing || account ? "" : "wrap")">
     @RenderBody()
 </main>
 @if (!simple)
 {
-    <footer class="wrap footer"><span>Saual · Электрондық сауалнама жүйесі</span><button data-dialog="help">Нұсқаулық</button></footer>
+    <footer class="wrap footer"><span>Polytech Survey · Электрондық сауалнама жүйесі</span><button data-dialog="help">Нұсқаулық</button></footer>
     <dialog id="help">
         <div class="line"><h2>Қысқаша нұсқаулық</h2><button class="square" data-close aria-label="Жабу">@Icon("x")</button></div>
         <ol class="help">
@@ -70,11 +97,16 @@
     </dialog>
     <dialog id="profile">
         <div class="line"><h2>Профиль</h2><button class="square" data-close aria-label="Жабу">@Icon("x")</button></div>
+        @if (!User.IsInRole("admin")) {
+            <p class="profile-info">@name · @role</p>
+            <p class="profile-info muted">@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</p>
+        } else {
         <form id="profileForm">
             <label class="field">Көрсетілетін есім<input id="profileInput" maxlength="36" required value="Әкімші" /></label>
             <p class="muted">Есім осы браузерде сақталады. Есеп пен сауалнамаға қосылмайды.</p>
             <button class="btn primary">Сақтау</button>
         </form>
+        }
     </dialog>
     <dialog id="sharing">
         <div class="line"><h2>Сауалнама сілтемесі</h2><button class="square" data-close aria-label="Жабу">@Icon("x")</button></div>

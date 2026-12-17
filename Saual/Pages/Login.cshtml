@@ -1,9 +1,18 @@
 @page "/login"
 @model LoginModel
-@{ ViewData["Title"]="Кіру"; ViewData["Simple"]=true; }
+@{ ViewData["Title"]="Әкімшіге кіру"; ViewData["Simple"]=true; }
 <form class="card padded login" method="post">
-    <h2>Басқару тақтасына кіру</h2>
+    <h1>Әкімшіге кіру</h1>
     @if(Model.Failed){<p class="error" role="alert">Құпиясөз дұрыс емес.</p>}
-    <label class="field">Құпиясөз<input type="password" name="password" required autofocus autocomplete="current-password"/></label>
-    <button class="btn primary">Кіру</button>
+    @if (Model.PasswordSet) {
+        <label class="field">Құпиясөз<input type="password" name="password" required autofocus autocomplete="current-password"/></label>
+    } else if (Model.LocalAccess) {
+        <p class="notice">Осы компьютерде сақталған сауалнамаларды басқару үшін кіріңіз.</p>
+    } else {
+        <p class="notice">Серверде әкімші құпиясөзі орнатылмаған. Әкімшіге кіру жабық.</p>
+    }
+    <div class="actions">
+        @if (Model.PasswordSet || Model.LocalAccess) { <button class="btn primary">Кіру</button> }
+        <a href="/auth/login" class="btn outline">Жеке кабинет</a>
+    </div>
 </form>

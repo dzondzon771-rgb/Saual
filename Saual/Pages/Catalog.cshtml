@@ -1,0 +1,39 @@
+@page "/catalog"
+@model CatalogModel
+@{
+    ViewData["Title"] = "Сауалнамалар каталогы";
+    ViewData["Simple"] = true;
+    ViewData["Catalog"] = true;
+}
+<div class="catalog">
+    <a class="back" asp-page="/Home">@Icon("arrow-left",16) Басты бет</a>
+    <h1>Сауалнамалар каталогы</h1>
+    <p class="muted">Қатысу үшін тіркелудің қажеті жоқ. Сауалнаманы таңдап, пікіріңізді білдіріңіз.</p>
+    <div class="public-heading">
+        <h2>Белсенді сауалнамалар</h2>
+        <span class="status live">@Model.Items.Count сауалнама</span>
+    </div>
+    @if (Model.Items.Count == 0)
+    {
+        <section class="card padded finish">
+            <h2>Қазір белсенді сауалнама жоқ</h2>
+            <p>Жаңа сауалнамалар жарияланған кезде осы жерде көрсетіледі.</p>
+        </section>
+    }
+    else
+    {
+        <div class="public-grid">
+            @foreach (var item in Model.Items)
+            {
+                var theme = Labels.Themes[item.Theme];
+                <article class="card padded public-survey">
+                    <span class="tile @theme.Color">@Icon(theme.Icon,24)</span>
+                    <h3>@item.Title</h3>
+                    <p class="muted">@item.Questions сұрақ · @theme.Title</p>
+                    @if (item.Sample) { <p class="muted">Үлгі сауалнама</p> }
+                    <a class="btn primary" asp-page="/Answer" asp-route-id="@item.Id">Сауалнамаға қатысу @Icon("arrow-right",18)</a>
+                </article>
+            }
+        </div>
+    }
+</div>

@@ -81,6 +81,68 @@ try
     Check(list.Count==6 && list.Sum(x=>x.Total)==348,"Алғашқы үлгі деректері");
     var data=demo.Results(list[0].Id)!.Value;
     Check(Statistics.Calculate(data.Survey,data.Rows)[0].Distribution[0].Percent==52,"Үлгі есебіндегі 52%");
+
+    var accounts = new AccountStore(Path.Combine(root, "demo.db"));
+    var student = accounts.Register("Аяулым", "student@example.org", "TestStudent9", "student");
+    var teacher = accounts.Register("Аружан", "teacher@example.org", "TestTeacher8", "teacher");
+    Check(accounts.Authenticate(" STUDENT@example.org ", "TestStudent9") == student &&
+        accounts.Authenticate("student@example.org", "wrong") == null, "Кіру және құпиясөзді тексеру");
+    Reject(() => accounts.Register("Басқа", "Student@example.org", "Different1", "teacher"),
+        "Бір поштамен екі рет тіркелуге болмайды");
+    Reject(() => accounts.Register("Басқа", "fake@example.org", "Different1", "admin"),
+        "Тіркелгенде әкімші рөлін алуға болмайды");
+
+    var author = new SurveyStore(Path.Combine(root, "demo.db"), teacher.Id);
+    var other = new SurveyStore(Path.Combine(root, "demo.db"), student.Id);
+    var extended = form with { Questions = [
+        new("Сабақ ұнады ма?", Kind.YesNo, true, []),
+        new("Ұсыныс", Kind.ShortText, true, [])
+    ]};
+    var key = author.Save(null, 0, extended, false);
+    Check(author.All().Count == 1 && other.All().Count == 0 && demo.All().Count == 6,
+        "Жеке кабинет пен әкімші деректері бөлінген");
+    Check(other.Find(key) == null && other.PublicForm(key) == null && !other.Catalog().Any(x=>x.Id==key),
+        "Жоба басқа авторға да, каталогқа да көрінбейді");
+    Reject(() => other.Save(key, 1, form, true), "Өзгенің сауалнамасын өңдеуге болмайды");
+    Reject(() => other.Manage(key, 1, "delete", 0), "Өзгенің сауалнамасын жоюға болмайды");
+    author.Manage(key, 1, "open", 0);
+    Check(other.PublicForm(key)!.Form.Questions[0].Choices.SequenceEqual(["Иә","Жоқ"]) &&
+        other.Catalog().Any(x=>x.Id==key), "Жарияланған сауалнама және Иә/Жоқ нұсқалары");
+    Reject(() => other.Submit(key, 2, Guid.NewGuid(), [Answer.Choice(0), Answer.Written(new string('x',201))]),
+        "Қысқа жауап 200 таңбамен шектеледі");
+    other.Submit(key, 2, Guid.NewGuid(), [Answer.Choice(1), Answer.Written("Тәжірибе")]);
+    Check(other.Results(key) == null && other.ResponseCount(key) == null &&
+        other.Timeline(7).Sum(x=>x.Count) == 0 && author.Timeline(7).Sum(x=>x.Count) == 1,
+        "Нәтижелер мен статистика тек авторға көрінеді");
+    var privateData = author.Results(key)!.Value;
+    Check(author.ResponseCount(key) == (1,2) &&
+        Statistics.Calculate(privateData.Survey,privateData.Rows)[1].Comments.Single()=="Тәжірибе",
+        "Қысқа жауап есепте сақталады");
+    var draft = author.Manage(key, 2, "copy", 1);
+    Check(author.Find(draft) != null && other.Find(draft) == null && demo.Find(draft) == null,
+        "Көшірме автордың өзіне тиесілі");
+    author.Manage(key, 2, "close", 1);
+    Check(!other.Catalog().Any(x=>x.Id==key), "Жабық сауалнама каталогтан алынады");
+
+    // Simulate a version 1 database created before personal accounts.
+    var legacyFile = Path.Combine(root, "legacy.db");
+    using (var legacy = new SqliteConnection($"Data Source={legacyFile}"))
+    {
+        legacy.Open();
+        using var command = legacy.CreateCommand();
+        command.CommandText = """
+            CREATE TABLE Surveys (Id TEXT PRIMARY KEY, Title TEXT, Description TEXT, Theme TEXT,
+                State INTEGER, Revision INTEGER, Sample INTEGER, Created TEXT);
+            INSERT INTO Surveys VALUES ('old','Сақталған сауалнама','','study',1,1,0,'2025-01-01');
+            PRAGMA user_version = 1;
+            """;
+        command.ExecuteNonQuery();
+    }
+    var migrated = new SurveyStore(legacyFile);
+    migrated.Initialize(true);
+    migrated.Initialize(true);
+    Check(migrated.All().Single().Id == "old" && migrated.Catalog().Single().Id == "old" &&
+        new SurveyStore(legacyFile, student.Id).Find("old") == null, "Бұрынғы деректерді сақтау");
     Console.WriteLine($"Барлығы {checks} тексеріс сәтті өтті.");
 }
 finally

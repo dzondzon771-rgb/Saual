@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
 using System.Globalization;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
@@ -18,20 +20,41 @@ var data = builder.Configuration["SAUAL_DATA"] ?? Path.Combine(
 Directory.CreateDirectory(data);
 builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(data,"keys")))
     .SetApplicationName("Saual");
-var store = new SurveyStore(Path.Combine(data,"saual.db"));
-store.Initialize(builder.Configuration["SAUAL_SAMPLES"]!="0");
-builder.Services.AddSingleton(store);
+var dbPath = Path.Combine(data,"saual.db");
+new SurveyStore(dbPath).Initialize(builder.Configuration["SAUAL_SAMPLES"]!="0");
+builder.Services.AddSingleton(new AccountStore(dbPath));
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped(sp =>
+{
+    var user = sp.GetRequiredService<IHttpContextAccessor>().HttpContext!.User;
+    // Only an administrator can access legacy surveys with a NULL owner.
+    string? owner = user.IsInRole("admin") ? null : user.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+    return new SurveyStore(dbPath, owner);
+});
 builder.Services.Configure<FormOptions>(o => { o.ValueCountLimit=1600; });
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o =>
 {
-    o.LoginPath="/login";
-    o.Cookie.Name="Saual.Session";
+    o.LoginPath="/auth/login";
+    o.Cookie.Name="Saual.Account";
     o.ExpireTimeSpan=TimeSpan.FromHours(8);
 });
-bool secured = !string.IsNullOrWhiteSpace(builder.Configuration["SAUAL_ADMIN_PASSWORD"]);
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext,string>(ctx =>
+    {
+        if (!HttpMethods.IsPost(ctx.Request.Method) ||
+            !(ctx.Request.Path.StartsWithSegments("/auth") || ctx.Request.Path.StartsWithSegments("/login")))
+            return RateLimitPartition.GetNoLimiter("other");
+        return RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) });
+    });
+});
 builder.Services.AddRazorPages(options =>
 {
-    if (secured) options.Conventions.AuthorizeFolder("/");
+    options.Conventions.AuthorizeFolder("/");
+    options.Conventions.AllowAnonymousToPage("/Account");
+    options.Conventions.AllowAnonymousToPage("/Catalog");
     options.Conventions.AllowAnonymousToPage("/Home");
     options.Conventions.AllowAnonymousToPage("/Answer");
     options.Conventions.AllowAnonymousToPage("/Login");
@@ -54,6 +77,7 @@ app.Use(async (ctx,next)=>{
 });
 app.UseStaticFiles();
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();
