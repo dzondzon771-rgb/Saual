@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: saual
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeployTrigger: off
+    envVars:
+      - key: SAUAL_ADMIN_PASSWORD
+        sync: false
+      - key: SAUAL_DATA
+        value: /app/data
+      - key: ASPNETCORE_URLS
+        value: http://0.0.0.0:10000
+      - key: PORT
+        value: "10000"
+      - key: SAUAL_SAMPLES
+        value: "1"
