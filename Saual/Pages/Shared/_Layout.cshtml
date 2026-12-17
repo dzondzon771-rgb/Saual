@@ -20,13 +20,13 @@
     <div class="wrap bar">
         @if (simple)
         {
-            <span class="brand"><img src="/logo.svg" width="38" height="38" alt="" />Saual</span>
+            <a class="brand" asp-page="/Home"><img src="/logo.svg" width="38" height="38" alt="" />Saual</a>
         }
         else
         {
-            <a class="brand" href="/"><img src="/logo.svg" width="38" height="38" alt="" />Saual</a>
+            <a class="brand" asp-page="/Index"><img src="/logo.svg" width="38" height="38" alt="" />Saual</a>
             <nav>
-                <a class="@(current=="surveys"?"active":"")" href="/">@Icon("clipboard-list",18) Сауалнамалар</a>
+                <a class="@(current=="surveys"?"active":"")" asp-page="/Index">@Icon("clipboard-list",18) Сауалнамалар</a>
                 <a class="@(current=="analytics"?"active":"")" href="/analytics">@Icon("chart-no-axes-combined",19) Талдау</a>
                 <a class="@(current=="reports"?"active":"")" href="/report">@Icon("file-text",18) Есептер</a>
             </nav>
@@ -36,6 +36,7 @@
                 <details class="menu">
                     <summary class="profile"><span class="avatar">Ә</span><span class="profile-name">Әкімші</span>@Icon("chevron-down",16)</summary>
                     <div class="pop">
+                        <a asp-page="/Home">@Icon("external-link",17) Басты бет</a>
                         <button data-dialog="profile">@Icon("user-round",17) Профиль</button>
                         <button data-dialog="help">@Icon("circle-help",17) Нұсқаулық</button>
                         @if (User.Identity?.IsAuthenticated == true) {

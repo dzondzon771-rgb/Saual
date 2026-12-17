@@ -6,7 +6,7 @@
 <form method="post" id="editor" class="editor">
     <input type="hidden" name="revision" value="@(Model.Original?.Revision??0)" />
     <input type="hidden" name="payload" id="payload" value="@System.Text.Json.JsonSerializer.Serialize(Model.Form,new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))" />
-    <a class="back" href="/">@Icon("arrow-left",16) Сауалнамалар</a>
+    <a class="back" asp-page="/Index">@Icon("arrow-left",16) Сауалнамалар</a>
     <div class="line page-head">
         <h1>@ViewData["Title"]</h1>
         <div class="actions">

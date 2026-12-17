@@ -28,6 +28,6 @@ public class LoginModel(IConfiguration configuration) : PageModel
     public async Task<IActionResult> OnPostLogoutAsync()
     {
         await HttpContext.SignOutAsync();
-        return RedirectToPage("/Login");
+        return RedirectToPage("/Home");
     }
 }

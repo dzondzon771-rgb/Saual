@@ -4,7 +4,7 @@
     ViewData["Nav"]="reports"; ViewData["Title"]="Қорытынды есеп";
     var s=Model.Survey;
 }
-<a class="back no-print" href="/">@Icon("arrow-left",16) Сауалнамалар</a>
+<a class="back no-print" asp-page="/Index">@Icon("arrow-left",16) Сауалнамалар</a>
 <div class="line page-head">
     <h1>Қорытынды есеп</h1>
     @if (s!=null) {

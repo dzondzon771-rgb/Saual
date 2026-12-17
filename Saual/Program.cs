@@ -32,6 +32,7 @@ bool secured = !string.IsNullOrWhiteSpace(builder.Configuration["SAUAL_ADMIN_PAS
 builder.Services.AddRazorPages(options =>
 {
     if (secured) options.Conventions.AuthorizeFolder("/");
+    options.Conventions.AllowAnonymousToPage("/Home");
     options.Conventions.AllowAnonymousToPage("/Answer");
     options.Conventions.AllowAnonymousToPage("/Login");
     options.Conventions.AllowAnonymousToPage("/Error");

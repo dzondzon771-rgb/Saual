@@ -351,3 +351,15 @@ dialog .actions{margin-top:23px}#help,.preview-dialog{width:min(690px,94vw)}
     .conclusion h2{break-after:avoid}.conclusion li{break-inside:avoid}
     .report-head>.line{display:block}.report-name .tile{display:none}
 }
+
+/* Public survey catalogue */
+.public-home{max-width:1100px;margin:24px auto 48px}
+.public-hero{min-height:230px}
+.public-hero .public-kicker{font-size:12px;font-weight:650;margin:0 0 12px}
+.public-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 16px;flex-wrap:wrap}
+.public-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.public-survey{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+.public-survey h3{overflow-wrap:anywhere;font-size:19px}
+.public-survey .btn{margin-top:auto;width:100%;white-space:normal;text-align:center}
+.public-footer{text-align:center;margin:32px 0;font-size:13px}
+@media(max-width:600px){.public-home{margin:12px auto 32px}.public-hero{min-height:0}.public-hero>div{max-width:100%}.public-hero .hero-art{display:none}.public-heading h2{font-size:20px}}
