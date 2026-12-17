@@ -1,18 +1,25 @@
 @page "/login"
 @model LoginModel
-@{ ViewData["Title"]="Әкімшіге кіру"; ViewData["Simple"]=true; }
-<form class="card padded login" method="post">
-    <h1>Әкімшіге кіру</h1>
-    @if(Model.Failed){<p class="error" role="alert">Құпиясөз дұрыс емес.</p>}
+@{ ViewData["Title"]="Әкімшіге кіру"; ViewData["Simple"]=true; ViewData["AdminLogin"]=true; }
+<form class="card padded admin-access" method="post">
+    <span class="tile purple">@Icon("lock-keyhole",22)</span>
+    <h1>@(Model.SetupAllowed ? "Әкімші құпиясөзін орнату" : "Әкімшіге кіру")</h1>
+    @if(Model.Error != null){<p class="error" role="alert">@Model.Error</p>}
     @if (Model.PasswordSet) {
         <label class="field">Құпиясөз<input type="password" name="password" required autofocus autocomplete="current-password"/></label>
-    } else if (Model.LocalAccess) {
-        <p class="notice">Осы компьютерде сақталған сауалнамаларды басқару үшін кіріңіз.</p>
+    } else if (Model.SetupAllowed) {
+        <input type="hidden" name="setup" value="true" />
+        @if (Model.RequiresCode) {
+            <p class="muted">Бір реттік кодты енгізіп, әкімшіге жеке құпиясөз орнатыңыз.</p>
+            <label class="field">Бір реттік код<input name="code" required maxlength="128" autocomplete="one-time-code" spellcheck="false" autocapitalize="none" /></label>
+        }
+        <label class="field">Жаңа құпиясөз<input type="password" name="password" required minlength="12" maxlength="128" placeholder="Кемінде 12 таңба" autocomplete="new-password" /></label>
+        <label class="field">Құпиясөзді қайталау<input type="password" name="confirm" required minlength="12" maxlength="128" autocomplete="new-password" /></label>
     } else {
         <p class="notice">Серверде әкімші құпиясөзі орнатылмаған. Әкімшіге кіру жабық.</p>
     }
-    <div class="actions">
-        @if (Model.PasswordSet || Model.LocalAccess) { <button class="btn primary">Кіру</button> }
-        <a href="/auth/login" class="btn outline">Жеке кабинет</a>
-    </div>
+    @if (Model.PasswordSet || Model.SetupAllowed) {
+        <button class="btn primary">@(Model.SetupAllowed ? "Сақтау және кіру" : "Кіру") @Icon("arrow-right",17)</button>
+    }
+    <a href="/auth/login" class="back">@Icon("arrow-left",16) Жеке кабинетке оралу</a>
 </form>

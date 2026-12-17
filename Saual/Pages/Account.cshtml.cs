@@ -34,7 +34,7 @@ public class AccountModel(AccountStore accounts) : PageModel
             else
             {
                 user = accounts.Authenticate(Email ?? "", password ?? "")
-                    ?? throw new RuleException("Электрондық пошта немесе құпиясөз қате.");
+                    ?? throw new RuleException("Кіру мүмкін болмады. Пошта мен құпиясөзді тексеріңіз немесе әкімшіге хабарласыңыз.");
             }
             await user.SignIn(HttpContext);
             return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToPage("/Index");

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using System.Globalization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http.Features;
@@ -22,7 +23,11 @@ builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(P
     .SetApplicationName("Saual");
 var dbPath = Path.Combine(data,"saual.db");
 new SurveyStore(dbPath).Initialize(builder.Configuration["SAUAL_SAMPLES"]!="0");
-builder.Services.AddSingleton(new AccountStore(dbPath));
+var accounts = new AccountStore(dbPath);
+var adminAccess = new AdminAccess(dbPath, builder.Configuration);
+builder.Services.AddSingleton(accounts);
+builder.Services.AddSingleton(adminAccess);
+builder.Services.AddSingleton(new MemberDirectory(dbPath));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped(sp =>
 {
@@ -37,6 +42,35 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     o.LoginPath="/auth/login";
     o.Cookie.Name="Saual.Account";
     o.ExpireTimeSpan=TimeSpan.FromHours(8);
+    o.Events.OnValidatePrincipal = async context =>
+    {
+        var user = context.Principal!;
+        var id = user.FindFirstValue(ClaimTypes.NameIdentifier);
+        var role = user.FindFirstValue(ClaimTypes.Role);
+        // Version 2 accounts had no revision claim and start at revision 0.
+        bool valid = id != null && role != null &&
+            int.TryParse(user.FindFirstValue(Account.RevisionClaim) ?? "0", out int revision) &&
+            (role == "admin" ? id == adminAccess.Admin.Id && revision == adminAccess.Admin.Revision
+                             : accounts.IsCurrent(id, role, revision));
+        if (!valid)
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(context.Scheme.Name);
+        }
+    };
+    o.Events.OnRedirectToLogin = context =>
+    {
+        var request = context.Request;
+        var path = request.Path.StartsWithSegments("/admin/users")
+            ? "/login" : "/auth/login" + QueryString.Create("ReturnUrl", request.PathBase + request.Path + request.QueryString);
+        context.Response.Redirect(path);
+        return Task.CompletedTask;
+    };
+    o.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    };
 });
 builder.Services.AddRateLimiter(options =>
 {
@@ -71,7 +105,7 @@ app.UseStatusCodePagesWithReExecute("/Error","?code={0}");
 app.Use(async (ctx,next)=>{
     ctx.Response.Headers["X-Content-Type-Options"]="nosniff";
     ctx.Response.Headers["Referrer-Policy"]="same-origin";
-    ctx.Response.Headers["Content-Security-Policy"]="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'";
+    ctx.Response.Headers["Content-Security-Policy"]="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
     ctx.Response.Headers.CacheControl="no-store";
     await next();
 });

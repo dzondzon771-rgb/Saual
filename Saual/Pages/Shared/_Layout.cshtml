@@ -20,6 +20,9 @@
     <link rel="stylesheet" href="/fonts/inter.css" />
     <link rel="stylesheet" href="/style.css" asp-append-version="true" />
     <link rel="stylesheet" href="/polytech.css" asp-append-version="true" />
+    @if (current == "users" || ViewData["AdminLogin"] is true) {
+        <link rel="stylesheet" href="/members.css" asp-append-version="true" />
+    }
     <script defer src="/app.js" asp-append-version="true"></script>
 </head>
 <body class="@(simple?"simple":"") @(landing?"landing":"")">
@@ -51,7 +54,10 @@ else if (!account)
         <partial name="_Brand" />
         @if (!simple)
         {
-            <nav>
+            <nav class="@(User.IsInRole("admin") ? "admin-nav" : "")">
+                @if (User.IsInRole("admin")) {
+                    <a class="@(current=="users"?"active":"")" asp-page="/Users">@Icon("users",18) Пайдаланушылар</a>
+                }
                 <a class="@(current=="surveys"?"active":"")" asp-page="/Index">@Icon("clipboard-list",18) Сауалнамалар</a>
                 <a class="@(current=="analytics"?"active":"")" href="/analytics">@Icon("chart-no-axes-combined",19) Талдау</a>
                 <a class="@(current=="reports"?"active":"")" href="/report">@Icon("file-text",18) Есептер</a>
@@ -63,6 +69,9 @@ else if (!account)
                     <summary class="profile"><span class="avatar">@System.Globalization.StringInfo.GetNextTextElement(name).ToUpper()</span><span class="profile-name">@name</span>@Icon("chevron-down",16)</summary>
                     <div class="pop">
                         <a asp-page="/Home">@Icon("external-link",17) Басты бет</a>
+                        @if (!User.IsInRole("admin")) {
+                            <a asp-page="/Login">@Icon("lock-keyhole",17) Әкімшіге кіру</a>
+                        }
                         <button data-dialog="profile">@Icon("user-round",17) Профиль</button>
                         <button data-dialog="help">@Icon("circle-help",17) Нұсқаулық</button>
                         @if (User.Identity?.IsAuthenticated == true) {

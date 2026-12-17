@@ -197,3 +197,19 @@
     .hero .actions .outline {background:none;border:none;padding:4px 0;min-height:30px}
     .hero .actions {align-items:flex-start;flex-direction:column}
 }
+
+/* The administrator has one additional navigation item. */
+.top .admin-nav {margin-left:clamp(18px,4vw,60px);gap:clamp(14px,2vw,30px)}
+@media(max-width:1160px){
+    .admin-nav a svg {display:none}
+    .bar:has(.admin-nav) .profile-name {display:none}
+}
+@media(max-width:980px){
+    .bar:has(.admin-nav) {height:auto;flex-wrap:wrap;padding-top:12px}
+    .top .admin-nav {order:3;justify-content:space-between;margin:6px 0 0;width:100%;gap:10px}
+    .admin-nav a {height:46px}
+}
+@media(max-width:540px){
+    .top .admin-nav {display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+    .admin-nav a {justify-content:center;height:40px}
+}

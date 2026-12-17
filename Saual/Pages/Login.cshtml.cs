@@ -1,35 +1,46 @@
-using System.Net;
-using System.Security.Cryptography;
-using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Saual.Data;
+using Saual.Domain;
 
 namespace Saual.Pages;
 
-public class LoginModel(IConfiguration configuration) : PageModel
+public class LoginModel(AdminAccess access) : PageModel
 {
-    public bool Failed {get;private set;}
-    public bool PasswordSet => !string.IsNullOrWhiteSpace(configuration["SAUAL_ADMIN_PASSWORD"]);
-    public bool LocalAccess => !PasswordSet && Request.Host.Host is "localhost" or "127.0.0.1" or "[::1]"
-        && HttpContext.Connection.RemoteIpAddress is { } remote && IPAddress.IsLoopback(remote)
-        && HttpContext.Connection.LocalIpAddress is { } local && IPAddress.IsLoopback(local)
-        && !Request.Headers.ContainsKey("X-Forwarded-For") && !Request.Headers.ContainsKey("Forwarded");
+    public string? Error { get; private set; }
+    public bool PasswordSet { get; private set; }
+    public bool SetupAllowed => !PasswordSet && access.CanSetPassword(HttpContext);
+    public bool RequiresCode => access.RequiresCode;
 
-    public async Task<IActionResult> OnPostAsync(string? password,string? returnUrl)
+    public IActionResult OnGet()
     {
-        var key = configuration["SAUAL_ADMIN_PASSWORD"];
-        if (!LocalAccess && (!PasswordSet || !CryptographicOperations.FixedTimeEquals(
-            Encoding.UTF8.GetBytes(key!), Encoding.UTF8.GetBytes(password ?? ""))))
+        if (User.IsInRole("admin")) return RedirectToPage("/Users");
+        PasswordSet = access.IsSet;
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostAsync([FromForm] string? password, [FromForm] string? confirm,
+        [FromForm] string? code, [FromForm] bool setup)
+    {
+        try
+        {
+            if (setup)
+                access.SetPassword(HttpContext, code ?? "", password ?? "", confirm ?? "");
+            else if (!access.Authenticate(password ?? ""))
+                throw new RuleException("Құпиясөз дұрыс емес.");
+        }
+        catch (RuleException error)
         {
             await Task.Delay(700);
-            Failed = true;
+            Error = error.Message;
+            PasswordSet = access.IsSet;
             return Page();
         }
-        await new Account("admin","Әкімші","","admin").SignIn(HttpContext);
-        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToPage("/Index");
+        await access.Admin.SignIn(HttpContext);
+        return RedirectToPage("/Users");
     }
+
     public async Task<IActionResult> OnPostLogoutAsync()
     {
         await HttpContext.SignOutAsync();

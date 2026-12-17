@@ -124,6 +124,67 @@ try
     author.Manage(key, 2, "close", 1);
     Check(!other.Catalog().Any(x=>x.Id==key), "Жабық сауалнама каталогтан алынады");
 
+    var directory = new MemberDirectory(Path.Combine(root, "demo.db"));
+    var members = directory.List("АРУЖАН", "teacher", "active", 1);
+    Check(members is { Total:2, Teachers:1, Students:1, Blocked:0, Matches:1 } &&
+        members.Members.Single() is { Surveys:2, Registered:not null }, "Әкімші тізімі, рөл мен қазақша іздеу");
+    Check(directory.List("STUDENT@EXAMPLE", "", "", 99).Members.Single().Id == student.Id &&
+        directory.List("%", "", "", 1).Matches == 0, "Пошта бойынша іздеу және арнайы таңбалар");
+    Reject(() => directory.Update(student.Id, 0, "admin", "active"), "Тізімнен әкімші рөлін тағайындауға болмайды");
+    Reject(() => directory.Update(student.Id, 0, "student", "other"), "Белгісіз күй қабылданбайды");
+    Check(!directory.Update(student.Id, 0, "student", "active") && accounts.IsCurrent(student.Id,"student",0),
+        "Өзгеріссіз сақтау сессияны үзбейді");
+    Check(directory.Update(teacher.Id, 0, "teacher", "blocked") &&
+        accounts.Authenticate(teacher.Email, "TestTeacher8") == null && !accounts.IsCurrent(teacher.Id,"teacher",0),
+        "Бұғатталғанда кіру мен ескі сессия тоқтайды");
+    Check(directory.List("", "", "blocked", 1) is { Matches:1, Blocked:1 } && author.All().Count == 2 &&
+        author.ResponseCount(key)!.Value.Total == 1, "Бұғаттау сауалнама мен жауаптарды сақтайды");
+    Reject(() => directory.Update(teacher.Id, 0, "teacher", "active"), "Ескірген беттен өзгертуге болмайды");
+    Check(directory.Update(teacher.Id, 1, "teacher", "active") && !accounts.IsCurrent(teacher.Id,"teacher",0) &&
+        accounts.Authenticate(teacher.Email, "TestTeacher8") is { Revision:2 }, "Қайта ашқанда бұрынғы сессия жарамсыз");
+    Check(directory.Update(teacher.Id, 2, "student", "active") && !accounts.IsCurrent(teacher.Id,"teacher",2) &&
+        accounts.Authenticate(teacher.Email, "TestTeacher8") is { Role:"student", Revision:3 },
+        "Рөл ауысқанда жаңа рөл қайта кіргеннен кейін қолданылады");
+
+    var authConfig = new Microsoft.Extensions.Configuration.ConfigurationManager();
+    var setupCode = Guid.NewGuid().ToString("N");
+    authConfig["SAUAL_ADMIN_SETUP_HASH"] = Convert.ToHexString(
+        System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(setupCode)));
+    var access = new AdminAccess(Path.Combine(root, "demo.db"), authConfig);
+    var http = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+    var adminPass = Guid.NewGuid().ToString("N");
+    Reject(() => access.SetPassword(http, "bad", adminPass, adminPass), "Қате код әкімші құпиясөзін орнатпайды");
+    Reject(() => access.SetPassword(http, setupCode, adminPass, "bad"), "Құпиясөздерді салыстыру");
+    access.SetPassword(http, setupCode, adminPass, adminPass);
+    Check(access.IsSet && access.Authenticate(adminPass) && !access.Authenticate(setupCode),
+        "Жеке құпиясөз арқылы әкімшіге кіру");
+    Reject(() => access.SetPassword(http, setupCode, adminPass, adminPass), "Бір реттік код екінші рет қолданылмайды");
+    authConfig["SAUAL_ADMIN_PASSWORD"] = "ExistingAdminSetting";
+    var configured = new AdminAccess(Path.Combine(root, "demo.db"), authConfig);
+    Check(configured.Authenticate("ExistingAdminSetting") && !configured.Authenticate(adminPass),
+        "Сервердегі әкімші құпиясөзіне басымдық беріледі");
+
+    var oldAccounts = Path.Combine(root, "old-accounts.db");
+    using (var oldDb = new SqliteConnection($"Data Source={oldAccounts}"))
+    {
+        oldDb.Open();
+        using var command = oldDb.CreateCommand();
+        command.CommandText = """
+            CREATE TABLE Accounts(Id TEXT PRIMARY KEY,Name TEXT,Email TEXT,EmailKey TEXT,PasswordHash TEXT,Role TEXT);
+            INSERT INTO Accounts VALUES('old','Айдана','old@example.org','OLD@EXAMPLE.ORG','unused','student');
+            CREATE TABLE Surveys(Id TEXT PRIMARY KEY,OwnerId TEXT);
+            PRAGMA user_version = 2;
+            """;
+        command.ExecuteNonQuery();
+    }
+    var previous = new SurveyStore(oldAccounts);
+    previous.Initialize(false);
+    previous.Initialize(false);
+    Check(new MemberDirectory(oldAccounts).List("", "", "", 1).Members.Single() is
+        { Name:"Айдана", Registered:null, Blocked:false, Revision:0 }, "Алдыңғы аккаунттар сақталады");
+    var oldAccess = new AdminAccess(oldAccounts, new Microsoft.Extensions.Configuration.ConfigurationManager());
+    Reject(() => oldAccess.SetPassword(http, "", adminPass, adminPass), "Кодсыз қашықтан әкімші құруға болмайды");
+
     // Simulate a version 1 database created before personal accounts.
     var legacyFile = Path.Combine(root, "legacy.db");
     using (var legacy = new SqliteConnection($"Data Source={legacyFile}"))

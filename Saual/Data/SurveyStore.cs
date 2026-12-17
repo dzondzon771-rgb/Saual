@@ -17,7 +17,13 @@ public sealed class SurveyStore(string path, string? ownerId = null)
             db.Run("ALTER TABLE Surveys ADD COLUMN OwnerId TEXT REFERENCES Accounts(Id)");
             db.Run("CREATE INDEX ix_survey_owner ON Surveys(OwnerId, Created)");
             if (version == 0 && samples) SampleData.Add(db);
-            db.Run("PRAGMA user_version = 2");
+        }
+        if (version < 3)
+        {
+            db.Run("ALTER TABLE Accounts ADD COLUMN Registered TEXT");
+            db.Run("ALTER TABLE Accounts ADD COLUMN Blocked INTEGER NOT NULL DEFAULT 0 CHECK(Blocked IN (0,1))");
+            db.Run("ALTER TABLE Accounts ADD COLUMN Revision INTEGER NOT NULL DEFAULT 0");
+            db.Run("PRAGMA user_version = 3");
         }
         db.Commit();
     }
