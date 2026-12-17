@@ -1,0 +1,96 @@
+@{
+    string current=ViewData["Nav"] as string ?? "surveys";
+    bool simple=ViewData["Simple"] is true;
+    string? alert=TempData["Alert"] as string;
+    string? message=TempData["Notice"] as string;
+}
+<!doctype html>
+<html lang="kk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>@ViewData["Title"] · Saual</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/fonts/inter.css" />
+    <link rel="stylesheet" href="/style.css" asp-append-version="true" />
+    <script defer src="/app.js" asp-append-version="true"></script>
+</head>
+<body class="@(simple?"simple":"")">
+<header class="top">
+    <div class="wrap bar">
+        @if (simple)
+        {
+            <a class="brand" asp-page="/Home"><img src="/logo.svg" width="38" height="38" alt="" />Saual</a>
+        }
+        else
+        {
+            <a class="brand" asp-page="/Index"><img src="/logo.svg" width="38" height="38" alt="" />Saual</a>
+            <nav>
+                <a class="@(current=="surveys"?"active":"")" asp-page="/Index">@Icon("clipboard-list",18) Сауалнамалар</a>
+                <a class="@(current=="analytics"?"active":"")" href="/analytics">@Icon("chart-no-axes-combined",19) Талдау</a>
+                <a class="@(current=="reports"?"active":"")" href="/report">@Icon("file-text",18) Есептер</a>
+            </nav>
+            <div class="utilities">
+                <button type="button" class="square" data-dialog="help" aria-label="Анықтама" title="Анықтама">@Icon("circle-help",22)</button>
+                <i class="sep"></i>
+                <details class="menu">
+                    <summary class="profile"><span class="avatar">Ә</span><span class="profile-name">Әкімші</span>@Icon("chevron-down",16)</summary>
+                    <div class="pop">
+                        <a asp-page="/Home">@Icon("external-link",17) Басты бет</a>
+                        <button data-dialog="profile">@Icon("user-round",17) Профиль</button>
+                        <button data-dialog="help">@Icon("circle-help",17) Нұсқаулық</button>
+                        @if (User.Identity?.IsAuthenticated == true) {
+                            <form method="post" asp-page="/Login" asp-page-handler="Logout"><button>@Icon("log-out",17) Шығу</button></form>
+                        }
+                    </div>
+                </details>
+            </div>
+        }
+    </div>
+</header>
+@if (message!=null || alert!=null)
+{
+    <aside class="toast @(alert!=null?"bad":"")" role="status">@Icon(alert!=null?"circle-alert":"circle-check",19)<span>@(alert??message)</span><button class="square" data-dismiss aria-label="Жабу">@Icon("x",16)</button></aside>
+}
+<main class="wrap">
+    @RenderBody()
+</main>
+@if (!simple)
+{
+    <footer class="wrap footer"><span>Saual · Электрондық сауалнама жүйесі</span><button data-dialog="help">Нұсқаулық</button></footer>
+    <dialog id="help">
+        <div class="line"><h2>Қысқаша нұсқаулық</h2><button class="square" data-close aria-label="Жабу">@Icon("x")</button></div>
+        <ol class="help">
+            <li><strong>Сауалнама құрыңыз.</strong> «Жаңа сауалнама» батырмасымен атауын, сұрақтарды және жауап нұсқаларын енгізіңіз. Жобаны сақтауға немесе бірден жариялауға болады.</li>
+            <li><strong>Жауап жинаңыз.</strong> Белсенді сауалнаманың мәзірінен «Жауап беру» тармағын ашыңыз. Жергілікті режимде сілтеме сол компьютерде жұмыс істейді.</li>
+            <li><strong>Есепті қараңыз.</strong> Сауалнама атауын басыңыз. Әр нұсқаның үлесі сол сұраққа жауап бергендер саны бойынша есептеледі. Есепті PDF ретінде сақтауға немесе CSV файлына жүктеуге болады.</li>
+            <li><strong>Сұрақтарды өзгертіңіз.</strong> Жауап түскен сауалнаманың көшірмесін жасап, жаңа жобаны өңдеңіз. Көшірмеге жауаптар өтпейді.</li>
+        </ol>
+        <p class="muted">«Үлгі» белгісі бар сауалнамаларда көрсетуге арналған жасанды деректер бар. Өз зерттеуіңізге жаңа сауалнама немесе таза көшірме қолданыңыз.</p>
+    </dialog>
+    <dialog id="profile">
+        <div class="line"><h2>Профиль</h2><button class="square" data-close aria-label="Жабу">@Icon("x")</button></div>
+        <form id="profileForm">
+            <label class="field">Көрсетілетін есім<input id="profileInput" maxlength="36" required value="Әкімші" /></label>
+            <p class="muted">Есім осы браузерде сақталады. Есеп пен сауалнамаға қосылмайды.</p>
+            <button class="btn primary">Сақтау</button>
+        </form>
+    </dialog>
+    <dialog id="sharing">
+        <div class="line"><h2>Сауалнама сілтемесі</h2><button class="square" data-close aria-label="Жабу">@Icon("x")</button></div>
+        <p class="shareTitle"></p>
+        <input id="shareLink" readonly aria-label="Сілтеме" />
+        <p class="muted" id="localNotice">Жергілікті мекенжай тек осы компьютерде ашылады. Қатысушылар сауалнаманы осы құрылғыда кезекпен толтыра алады.</p>
+        <div class="actions"><a class="btn outline" id="openLink" target="_blank" rel="noopener">@Icon("external-link",17) Ашу</a><button class="btn primary" id="copyLink">@Icon("copy",17) Көшіру</button></div>
+        <div role="status" id="copyStatus"></div>
+    </dialog>
+    <dialog id="confirm">
+        <div class="line"><h2>Сауалнаманы жою</h2><button class="square" data-close aria-label="Жабу">@Icon("x")</button></div>
+        <p class="target"></p>
+        <p>Барлық сұрақ пен жауап біржола жойылады. Бұл әрекетті қайтару мүмкін емес.</p>
+        <div class="actions end"><button data-close class="btn outline">Бас тарту</button><button class="btn danger" id="deleteNow">@Icon("trash-2",17) Жою</button></div>
+    </dialog>
+}
+@await RenderSectionAsync("Scripts",required:false)
+</body>
+</html>

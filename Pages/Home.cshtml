@@ -1,0 +1,45 @@
+@page "/"
+@model HomeModel
+@{
+    ViewData["Title"] = "Басты бет";
+    ViewData["Simple"] = true;
+}
+<div class="public-home">
+    <section class="hero public-hero">
+        <div>
+            <p class="public-kicker">Saual · Электрондық сауалнама жүйесі</p>
+            <h1>Сіздің пікіріңіз маңызды!</h1>
+            <p>Белсенді сауалнаманы таңдап, сұрақтарға жауап беріңіз. Қатысу үшін тіркелу немесе құпиясөз қажет емес.</p>
+            <a class="btn outline" asp-page="/Index">@Icon("lock-keyhole",18) Әкімшіге кіру</a>
+        </div>
+        <img class="hero-art" alt="" src="/survey.svg" />
+    </section>
+    <div class="public-heading">
+        <h2>Белсенді сауалнамалар</h2>
+        <span class="status live">@Model.Items.Count сауалнама</span>
+    </div>
+    @if (Model.Items.Count == 0)
+    {
+        <section class="card padded finish">
+            <h2>Қазір белсенді сауалнама жоқ</h2>
+            <p>Жаңа сауалнамалар жарияланған кезде осы жерде көрсетіледі.</p>
+        </section>
+    }
+    else
+    {
+        <div class="public-grid">
+            @foreach (var item in Model.Items)
+            {
+                var theme = Labels.Themes[item.Theme];
+                <article class="card padded public-survey">
+                    <span class="tile @theme.Color">@Icon(theme.Icon,24)</span>
+                    <h3>@item.Title</h3>
+                    <p class="muted">@item.Questions сұрақ · @theme.Title</p>
+                    @if (item.Sample) { <p class="muted">Үлгі сауалнама</p> }
+                    <a class="btn primary" asp-page="/Answer" asp-route-id="@item.Id">Сауалнамаға қатысу @Icon("arrow-right",18)</a>
+                </article>
+            }
+        </div>
+    }
+    <footer class="public-footer muted">Saual · Электрондық сауалнама жүйесі</footer>
+</div>

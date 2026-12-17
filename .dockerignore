@@ -1,8 +1,0 @@
-**/bin/
-**/obj/
-.git/
-.vs/
-Windows-x64/
-**/*.db
-**/*.db-wal
-**/*.db-shm
