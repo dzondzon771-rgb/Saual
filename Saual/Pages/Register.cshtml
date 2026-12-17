@@ -1,0 +1,14 @@
+@page "/register"
+@model RegisterModel
+@{ViewData["Title"]="Тіркелу";ViewData["Simple"]=true;}
+<section class="auth-shell"><form method="post" class="card padded login auth-card">
+<span class="tile purple">@Icon("user-round",25)</span><h1>Аккаунт құру</h1><p class="muted">Жеке кабинетіңізде сауалнамалар мен жауаптар сақталады.</p>
+<input type="hidden" name="returnUrl" value="@Model.ReturnUrl"/>
+@if(Model.Error!=null){<p class="error" role="alert">@Model.Error</p>}
+<label class="field">Есім<input name="name" value="@Model.Name" required minlength="2" maxlength="60" autocomplete="name"/></label>
+<label class="field">Логин<input name="login" value="@Model.Login" required minlength="3" maxlength="40" autocomplete="username"/></label>
+<label class="field">Құпиясөз<input type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password"/></label>
+<label class="field">Құпиясөзді қайталау<input type="password" name="confirm" required minlength="8" maxlength="128" autocomplete="new-password"/></label>
+<button class="btn primary">Тіркелу @Icon("arrow-right",18)</button>
+<p class="auth-switch">Аккаунтыңыз бар ма? <a asp-page="/Login" asp-route-returnUrl="@Model.ReturnUrl">Кіру</a></p>
+</form></section>

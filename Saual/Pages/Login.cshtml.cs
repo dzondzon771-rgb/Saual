@@ -1,33 +1,28 @@
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-
+using Saual.Data;
 namespace Saual.Pages;
-
-public class LoginModel(IConfiguration configuration) : PageModel
+public class LoginModel(AccountStore accounts):PageModel
 {
-    public bool Failed {get;private set;}
-    public async Task<IActionResult> OnPostAsync(string? password,string? returnUrl)
+    public bool Failed{get;private set;}
+    public string Login{get;private set;}="";
+    public string? ReturnUrl{get;private set;}
+    public void OnGet(string? returnUrl)=>ReturnUrl=returnUrl;
+    public async Task<IActionResult> OnPostAsync(string? login,string? password,string? returnUrl)
     {
-        var key=configuration["SAUAL_ADMIN_PASSWORD"];
-        if (string.IsNullOrWhiteSpace(key)) return RedirectToPage("/Index");
-        if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(key),Encoding.UTF8.GetBytes(password??"")))
-        {
-            await Task.Delay(700);
-            Failed=true;
-            return Page();
-        }
-        var identity=new ClaimsIdentity([new Claim(ClaimTypes.Name,"Admin")],CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
-        return !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToPage("/Index");
+        Login=login??"";ReturnUrl=returnUrl;
+        var a=accounts.Authenticate(login,password);
+        if(a==null){await Task.Delay(400);Failed=true;return Page();}
+        await SignInAccount(HttpContext,a);
+        return Url.IsLocalUrl(returnUrl)?LocalRedirect(returnUrl!):RedirectToPage("/Index");
     }
-    public async Task<IActionResult> OnPostLogoutAsync()
+    internal static Task SignInAccount(HttpContext ctx,Account a)
     {
-        await HttpContext.SignOutAsync();
-        return RedirectToPage("/Home");
+        var id=new ClaimsIdentity(new[]{new Claim(ClaimTypes.NameIdentifier,a.Id),new Claim(ClaimTypes.Name,a.DisplayName)},CookieAuthenticationDefaults.AuthenticationScheme);
+        return ctx.SignInAsync(new ClaimsPrincipal(id),new AuthenticationProperties{IsPersistent=true});
     }
+    public async Task<IActionResult> OnPostLogoutAsync(){await HttpContext.SignOutAsync();return RedirectToPage("/Home");}
 }

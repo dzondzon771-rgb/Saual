@@ -440,3 +440,5 @@ body{background:radial-gradient(ellipse at 90% 0,#eeeaff 0,transparent 34%),var(
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}.feature-card:hover{transform:none}}
 }
 @media print{.question-chart{display:none}}
+
+.auth-shell{min-height:65vh;display:grid;place-items:center;padding:25px 0}.auth-card{width:min(100%,440px);margin:0 auto;display:grid;gap:16px;padding:32px}.auth-card h1{font-size:28px}.auth-card .field{margin:0}.auth-card .btn{width:100%}.auth-switch{text-align:center;color:var(--muted)}.auth-switch a{font-weight:700;color:var(--blue)}.public-nav form{margin:0}.public-nav .btn{white-space:nowrap}@media(max-width:400px){.auth-card{padding:22px}.public-nav .btn{font-size:11px;padding:7px;min-height:36px}.public-nav{gap:5px}}

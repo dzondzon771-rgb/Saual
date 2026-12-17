@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Saual.Data;
@@ -11,14 +12,14 @@ public class IndexModel(SurveyStore store) : PageModel
 
     public void OnGet()
     {
-        Items = store.All();
+        Items = store.All(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "!");
     }
 
     public IActionResult OnPostManage(string id, int revision, string command, int total, bool back)
     {
         try
         {
-            var changedId = store.Manage(id??"",revision,command,total);
+            var changedId = store.Manage(id??"",revision,command,total,User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "!");
             if (command=="copy") return RedirectToPage("/Editor",new {id=changedId});
             TempData["Notice"]=command switch {
                 "delete"=>"Сауалнама жойылды.", "open"=>"Жауап қабылдау басталды.",

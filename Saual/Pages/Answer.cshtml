@@ -12,8 +12,8 @@
     <section class="card padded finish">
         <span class="tile @(Model.Done?"teal":"amber")">@Icon(Model.Done?"circle-check-big":"lock-keyhole",36)</span>
         <h1>@(Model.Done?"Жауабыңыз қабылданды!":"Сауалнама аяқталды")</h1>
-        <p>@(Model.Done?"Уақыт бөліп, пікір білдіргеніңізге рақмет.":"Бұл сауалнамаға жауап қабылдау тоқтатылды.")</p>
-        @if(s.State==SurveyState.Live) {<a class="btn outline" asp-page="/Answer" asp-route-id="@s.Id">Келесі қатысушы @Icon("arrow-right",16)</a>}
+        <p>@(Model.Done?"Жауабыңыз сақталды. Бір аккаунт әр сауалнамаға бір рет жауап береді.":"Бұл сауалнамаға жауап қабылдау тоқтатылды.")</p>
+        <a class="btn outline" asp-page="/Home">Басты бет @Icon("arrow-right",16)</a>
     </section>
 }
 else
@@ -23,7 +23,7 @@ else
         <span class="tile @theme.Color">@Icon(theme.Icon,24)</span>
         <h1>@s.Form.Title</h1>
         @if(s.Form.Description!=""){<p class="preserve">@s.Form.Description</p>}
-        <div class="metadata"><span>@Icon("list-checks",17) @s.Form.Questions.Length сұрақ</span><span>@Icon("lock-keyhole",16) Аты-жөніңіз сұралмайды</span></div>
+        <div class="metadata"><span>@Icon("list-checks",17) @s.Form.Questions.Length сұрақ</span><span>@Icon("lock-keyhole",16) Жауаптар есепте аты-жөнсіз көрсетіледі</span></div>
     </section>
     <form method="post" id="answer">
         <input type="hidden" name="revision" value="@s.Revision" />

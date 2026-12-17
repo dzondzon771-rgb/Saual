@@ -1,10 +1,12 @@
 @page "/login"
 @model LoginModel
-@{ ViewData["Title"]="Кіру"; ViewData["Simple"]=true; }
-<form class="card padded login" method="post">
-    <h2>Басқару тақтасына кіру</h2>
-    <input type="hidden" name="returnUrl" value="@(Model.Request.Query["ReturnUrl"].ToString())" />
-    @if(Model.Failed){<p class="error" role="alert">Құпиясөз дұрыс емес.</p>}
-    <label class="field">Құпиясөз<input type="password" name="password" required autofocus autocomplete="current-password"/></label>
-    <button class="btn primary">Кіру</button>
-</form>
+@{ViewData["Title"]="Кіру";ViewData["Simple"]=true;}
+<section class="auth-shell"><form class="card padded login auth-card" method="post">
+<span class="tile purple">@Icon("user-round",25)</span><h1>Қош келдіңіз!</h1><p class="muted">Жеке аккаунтыңызға кіріңіз.</p>
+<input type="hidden" name="returnUrl" value="@Model.ReturnUrl"/>
+@if(Model.Failed){<p class="error" role="alert">Логин немесе құпиясөз дұрыс емес.</p>}
+<label class="field">Логин<input name="login" required maxlength="40" value="@Model.Login" autocomplete="username"/></label>
+<label class="field">Құпиясөз<input type="password" name="password" required maxlength="128" autocomplete="current-password"/></label>
+<button class="btn primary">Кіру @Icon("arrow-right",18)</button>
+<p class="auth-switch">Аккаунтыңыз жоқ па? <a asp-page="/Register" asp-route-returnUrl="@Model.ReturnUrl">Тіркелу</a></p>
+</form></section>

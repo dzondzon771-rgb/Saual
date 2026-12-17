@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Saual.Data;
@@ -18,12 +19,12 @@ public class AnswerModel(SurveyStore store) : PageModel
     {
         var s = store.Find(id);
         if (s==null) return NotFound();
-        bool admin = string.IsNullOrWhiteSpace(HttpContext.RequestServices
-            .GetRequiredService<IConfiguration>()["SAUAL_ADMIN_PASSWORD"]) || User.Identity?.IsAuthenticated==true;
+        var account=User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "!";
+        bool admin=store.Find(id,account)!=null;
         Preview=preview && admin;
         if (s.State==SurveyState.Draft && !Preview) return NotFound();
         Survey=s;
-        Done=TempData["Done"] as string==id;
+        Done=TempData["Done"] as string==id || (!Preview && store.HasResponded(id,account));
         return Page();
     }
     public IActionResult OnPost(string id,int revision,Guid token)
@@ -38,7 +39,7 @@ public class AnswerModel(SurveyStore store) : PageModel
         }).ToArray();
         try
         {
-            store.Submit(id,revision,token,Input);
+            store.Submit(id,revision,token,Input,User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "!");
             TempData["Done"]=id;
             return RedirectToPage("/Answer",new{id});
         }

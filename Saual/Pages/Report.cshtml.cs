@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Saual.Data;
@@ -15,10 +16,10 @@ public class ReportModel(SurveyStore store) : PageModel
 
     public IActionResult OnGet(string? id)
     {
-        Items=store.All();
+        Items=store.All(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "!");
         id??=Items.FirstOrDefault()?.Id;
         if (id==null) return Page();
-        if (store.Results(id) is not {} data) return NotFound();
+        if (store.Results(id,User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "!") is not {} data) return NotFound();
         Survey=data.Survey;
         Rows=data.Rows;
         Results=Statistics.Calculate(Survey,Rows);
@@ -26,7 +27,7 @@ public class ReportModel(SurveyStore store) : PageModel
     }
     public IActionResult OnGetCsv(string id,bool details)
     {
-        if (store.Results(id) is not {} data) return NotFound();
+        if (store.Results(id,User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "!") is not {} data) return NotFound();
         var file=details?"answers":"report";
         return File(CsvExport.Write(data.Survey,data.Rows,details),"text/csv; charset=utf-8",$"Saual-{file}-{id[..8]}.csv");
     }

@@ -21,7 +21,7 @@
         @if (simple)
         {
             <a class="brand" asp-page="/Home"><img src="/logo.svg" width="38" height="38" alt="" />Saual</a>
-            <div class="public-nav"><a asp-page="/Home">Басты бет</a><a class="btn outline small" asp-page="/Index">@Icon("lock-keyhole",16) Басқару</a></div>
+            <div class="public-nav"><a asp-page="/Home">Басты бет</a>@if(User.Identity?.IsAuthenticated==true){<a class="btn outline small" asp-page="/Index">Менің кабинетім</a><form method="post" asp-page="/Login" asp-page-handler="Logout"><button class="btn outline small">Шығу</button></form>}else{<a class="btn outline small" asp-page="/Login">Кіру</a><a class="btn primary small" asp-page="/Register">Тіркелу</a>}</div>
         }
         else
         {
@@ -35,10 +35,10 @@
                 <button type="button" class="square" data-dialog="help" aria-label="Анықтама" title="Анықтама">@Icon("circle-help",22)</button>
                 <i class="sep"></i>
                 <details class="menu">
-                    <summary class="profile"><span class="avatar">Ә</span><span class="profile-name">Әкімші</span>@Icon("chevron-down",16)</summary>
+                    <summary class="profile"><span class="avatar">@((User.Identity?.Name ?? "А").FirstOrDefault())</span><span class="profile-name">@(User.Identity?.Name ?? "Аккаунт")</span>@Icon("chevron-down",16)</summary>
                     <div class="pop">
                         <a asp-page="/Home">@Icon("external-link",17) Басты бет</a>
-                        <button data-dialog="profile">@Icon("user-round",17) Профиль</button>
+                        
                         <button data-dialog="help">@Icon("circle-help",17) Нұсқаулық</button>
                         @if (User.Identity?.IsAuthenticated == true) {
                             <form method="post" asp-page="/Login" asp-page-handler="Logout"><button>@Icon("log-out",17) Шығу</button></form>
@@ -63,19 +63,11 @@
         <div class="line"><h2>Қысқаша нұсқаулық</h2><button class="square" data-close aria-label="Жабу">@Icon("x")</button></div>
         <ol class="help">
             <li><strong>Сауалнама құрыңыз.</strong> «Жаңа сауалнама» батырмасымен атауын, сұрақтарды және жауап нұсқаларын енгізіңіз. Жобаны сақтауға немесе бірден жариялауға болады.</li>
-            <li><strong>Жауап жинаңыз.</strong> Белсенді сауалнаманың мәзірінен «Жауап беру» тармағын ашыңыз. Жергілікті режимде сілтеме сол компьютерде жұмыс істейді.</li>
+            <li><strong>Жауап жинаңыз.</strong> Белсенді сауалнаманың мәзірінен «Жауап беру» тармағын ашыңыз. Сілтемені басқа қатысушыларға жіберіңіз. Әрқайсысы жеке аккаунтпен жауап береді.</li>
             <li><strong>Есепті қараңыз.</strong> Сауалнама атауын басыңыз. Әр нұсқаның үлесі сол сұраққа жауап бергендер саны бойынша есептеледі. Есепті PDF ретінде сақтауға немесе CSV файлына жүктеуге болады.</li>
             <li><strong>Сұрақтарды өзгертіңіз.</strong> Жауап түскен сауалнаманың көшірмесін жасап, жаңа жобаны өңдеңіз. Көшірмеге жауаптар өтпейді.</li>
         </ol>
         <p class="muted">«Үлгі» белгісі бар сауалнамаларда көрсетуге арналған жасанды деректер бар. Өз зерттеуіңізге жаңа сауалнама немесе таза көшірме қолданыңыз.</p>
-    </dialog>
-    <dialog id="profile">
-        <div class="line"><h2>Профиль</h2><button class="square" data-close aria-label="Жабу">@Icon("x")</button></div>
-        <form id="profileForm">
-            <label class="field">Көрсетілетін есім<input id="profileInput" maxlength="36" required value="Әкімші" /></label>
-            <p class="muted">Есім осы браузерде сақталады. Есеп пен сауалнамаға қосылмайды.</p>
-            <button class="btn primary">Сақтау</button>
-        </form>
     </dialog>
     <dialog id="sharing">
         <div class="line"><h2>Сауалнама сілтемесі</h2><button class="square" data-close aria-label="Жабу">@Icon("x")</button></div>

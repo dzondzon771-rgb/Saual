@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Saual.Data;
@@ -16,10 +17,10 @@ public class AnalyticsModel(SurveyStore store) : PageModel
     {
         Days=days is 14 or 30 ? days:7;
         if (string.IsNullOrWhiteSpace(survey)) survey=null;
-        Items=store.All();
+        Items=store.All(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "!");
         if (survey!=null && !Items.Any(item=>item.Id==survey)) return NotFound();
         Selected=survey;
-        Trend=store.Timeline(Days,survey);
+        Trend=store.Timeline(Days,survey,User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "!");
         return Page();
     }
 }

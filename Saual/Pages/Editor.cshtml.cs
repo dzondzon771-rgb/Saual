@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -15,7 +16,7 @@ public class EditorModel(SurveyStore store) : PageModel
     public IActionResult OnGet(string? id)
     {
         if (id==null) return Page();
-        Original=store.Find(id);
+        Original=store.Find(id,User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "!");
         if (Original==null) return NotFound();
         if (Original.Total>0)
         {
@@ -28,14 +29,14 @@ public class EditorModel(SurveyStore store) : PageModel
 
     public IActionResult OnPost(string? id,int revision,string? payload,bool publish)
     {
-        Original=id==null?null:store.Find(id);
+        Original=id==null?null:store.Find(id,User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "!");
         try
         {
             var input=JsonSerializer.Deserialize<FormData>(payload??"{}", new JsonSerializerOptions(JsonSerializerDefaults.Web));
             if (input is {Questions.Length: >0} && input.Questions.All(q=>q!=null && q.Choices!=null) &&
                 input.Theme!=null && Labels.Themes.ContainsKey(input.Theme))
                 Form=input;
-            var key=store.Save(id,revision,input,publish);
+            var key=store.Save(id,revision,input,publish,User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "!");
             TempData["Notice"]=publish ? "Сауалнама жарияланды. Енді жауап жинауға болады." : "Сауалнама сақталды.";
             return RedirectToPage("/Report",new {id=key});
         }

@@ -18,22 +18,29 @@ var data = builder.Configuration["SAUAL_DATA"] ?? Path.Combine(
 Directory.CreateDirectory(data);
 builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(data,"keys")))
     .SetApplicationName("Saual");
-var store = new SurveyStore(Path.Combine(data,"saual.db"));
+var database=builder.Configuration["DATABASE_URL"];
+var location=string.IsNullOrWhiteSpace(database)?Path.Combine(data,"saual.db"):database;
+var store=new SurveyStore(location);
 store.Initialize(builder.Configuration["SAUAL_SAMPLES"]!="0");
 builder.Services.AddSingleton(store);
+builder.Services.AddSingleton(new AccountStore(location));
 builder.Services.Configure<FormOptions>(o => { o.ValueCountLimit=1600; });
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o =>
 {
     o.LoginPath="/login";
     o.Cookie.Name="Saual.Session";
-    o.ExpireTimeSpan=TimeSpan.FromHours(8);
+    o.ExpireTimeSpan=TimeSpan.FromDays(14);
+    o.Cookie.HttpOnly=true;
+    o.Cookie.SameSite=SameSiteMode.Lax;
+    if(!string.IsNullOrWhiteSpace(database)) o.Cookie.SecurePolicy=CookieSecurePolicy.Always;
+    o.Events.OnValidatePrincipal=ctx=>{if(string.IsNullOrEmpty(ctx.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))ctx.RejectPrincipal();return Task.CompletedTask;};
 });
 bool secured = !string.IsNullOrWhiteSpace(builder.Configuration["SAUAL_ADMIN_PASSWORD"]);
 builder.Services.AddRazorPages(options =>
 {
-    if (secured) options.Conventions.AuthorizeFolder("/");
+    options.Conventions.AuthorizeFolder("/");
     options.Conventions.AllowAnonymousToPage("/Home");
-    options.Conventions.AllowAnonymousToPage("/Answer");
+    options.Conventions.AllowAnonymousToPage("/Register");
     options.Conventions.AllowAnonymousToPage("/Login");
     options.Conventions.AllowAnonymousToPage("/Error");
 });
