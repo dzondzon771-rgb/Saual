@@ -52,7 +52,7 @@
                         <div class="line survey-top"><span class="tile @theme.Color">@Icon(theme.Icon,24)</span><span class="status live">Белсенді</span></div>
                         <h3>@item.Title</h3>
                         <p class="muted">@item.Questions сұрақ · @theme.Title @if(item.Sample){<span> · Үлгі</span>}</p>
-                        <div class="survey-actions"><a class="btn primary" asp-page="/Answer" asp-route-id="@item.Id">Қатысу @Icon("arrow-right",18)</a><button type="button" class="btn outline" data-public-share="@Url.Page("/Answer",new{id=item.Id})" aria-label="Сауалнама сілтемесін көшіру">@Icon("copy",18) Сілтеме</button></div>
+                        <div class="survey-actions"><a class="btn primary" asp-page="/Answer" asp-route-id="@item.Id">Қатысу @Icon("arrow-right",18)</a><button type="button" class="btn outline" data-public-share="@(Url.Page("/Answer",new{id=item.Id}))" aria-label="Сауалнама сілтемесін көшіру">@Icon("copy",18) Сілтеме</button></div>
                         <div class="share-feedback" role="status"></div>
                     </article>
                 }

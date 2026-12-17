@@ -3,6 +3,7 @@
 @{ ViewData["Title"]="Кіру"; ViewData["Simple"]=true; }
 <form class="card padded login" method="post">
     <h2>Басқару тақтасына кіру</h2>
+    <input type="hidden" name="returnUrl" value="@Context.Request.Query["ReturnUrl"]" />
     @if(Model.Failed){<p class="error" role="alert">Құпиясөз дұрыс емес.</p>}
     <label class="field">Құпиясөз<input type="password" name="password" required autofocus autocomplete="current-password"/></label>
     <button class="btn primary">Кіру</button>

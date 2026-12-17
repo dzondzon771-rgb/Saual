@@ -104,7 +104,7 @@ else
                         offset=end;
                     }
                     <div class="question-chart">
-                        <div class="question-donut" style="background:conic-gradient(@string.Join(",",stops))" role="img" aria-label="Жауаптардың үлестірімі"><div><strong>@r.Answered</strong><small>жауап</small></div></div>
+                        <div class="question-donut" style="background:conic-gradient(@(string.Join(",",stops)))" role="img" aria-label="Жауаптардың үлестірімі"><div><strong>@r.Answered</strong><small>жауап</small></div></div>
                         <div class="chart-key">
                             @for(int j=0;j<r.Distribution.Length;j++)
                             {
