@@ -12,6 +12,8 @@
         $('[data-option]',q).hidden=kind>1||opts.length>=20;
         $('.scale',q).hidden=kind!==2;
         $('.written',q).hidden=kind!==3;
+        $('.yes-no',q).hidden=kind!==4;
+        $('.short-text',q).hidden=kind!==5;
         const seen=new Set();
         opts.forEach((opt,i)=>{
             const field=$('input',opt);
@@ -91,11 +93,11 @@
         input.questions.forEach((q,i)=>{
             const card=make('section','','preview-question');
             card.append(make('h3',(i+1)+'. '+q.text+(q.required?' *':'')));
-            if(q.kind===3){
-                const t=make('textarea','');t.placeholder='Жауабыңызды жазыңыз';card.append(t);
+            if(q.kind===3 || q.kind===5){
+                const t=make(q.kind===5?'input':'textarea','');if(q.kind===5)t.type='text';t.maxLength=q.kind===5?150:2000;t.placeholder='Жауабыңызды жазыңыз';card.append(t);
             }else{
                 const list=make('div','',q.kind===2?'scale':'option-list');
-                (q.kind===2?['1','2','3','4','5']:q.choices).forEach(option=>{
+                (q.kind===2?['1','2','3','4','5']:q.kind===4?['Иә','Жоқ']:q.choices).forEach(option=>{
                     const label=make('label','','pick'),control=document.createElement('input');
                     control.type=q.kind===1?'checkbox':'radio';control.name='preview-'+i;
                     label.append(control,make('span',option));list.append(label);

@@ -1,7 +1,7 @@
 namespace Saual.Domain;
 
 public enum SurveyState { Draft, Live, Closed }
-public enum Kind { Single, Multiple, Rating, Text }
+public enum Kind { Single, Multiple, Rating, Text, YesNo, ShortText }
 
 public record Question(string Text, Kind Kind, bool Required, string[] Choices);
 public record FormData(string Title, string Description, string Theme, Question[] Questions);
@@ -38,8 +38,10 @@ public static class Labels
     public static string Kk(this Kind kind) => kind switch
     {
         Kind.Single => "Бір жауап", Kind.Multiple => "Бірнеше жауап",
-        Kind.Rating => "Бағалау", _ => "Ашық сұрақ"
+        Kind.Rating => "Бағалау", Kind.YesNo => "Иә / Жоқ",
+        Kind.ShortText => "Қысқа мәтін", _ => "Ұзын мәтін"
     };
+    public static bool IsText(this Kind kind) => kind is Kind.Text or Kind.ShortText;
     public static DateTime Now => DateTime.UtcNow.AddHours(5); // Қазақстан уақыты
     public static string ShortDate(this DateTime date) =>
         $"{date.Day} {Months[date.Month - 1]} {date.Year}";

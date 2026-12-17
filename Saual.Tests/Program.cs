@@ -75,6 +75,18 @@ try
     db.Manage(copy,1,"delete",0);
     db.Initialize(true);
     Check(db.All().Count==0,"Каскадты жою және үлгілердің қайталанбауы");
+    var extended = new FormData("Алты түр","Тексеру","survey",[
+        new("Иә ме?",Kind.YesNo,true,["Жарамсыз"]), new("Қысқа жауап",Kind.ShortText,true,[])
+    ]);
+    var extendedId=db.Save(null,0,extended,true);
+    var extendedSurvey=db.Find(extendedId)!;
+    Check(extendedSurvey.Form.Questions[0].Choices.SequenceEqual(new[]{"Иә","Жоқ"}),"Иә / Жоқ нұсқалары");
+    Reject(()=>db.Submit(extendedId,1,Guid.NewGuid(),[Answer.Choice(0),Answer.Written(new string('а',151))]),"Қысқа мәтін шегі");
+    Reject(()=>db.Submit(extendedId,1,Guid.NewGuid(),[Answer.Choice(0,1),Answer.Written("Жауап")]),"Иә / Жоқ бір таңдау");
+    db.Submit(extendedId,1,Guid.NewGuid(),[Answer.Choice(0),Answer.Written("Жауап")]);
+    var extendedResult=db.Results(extendedId)!.Value;
+    var extendedStats=Statistics.Calculate(extendedResult.Survey,extendedResult.Rows);
+    Check(extendedStats[0].Distribution[0].Percent==100 && extendedStats[1].Comments.Single()=="Жауап","Жаңа сұрақ түрлерінің статистикасы");
     var demo=new SurveyStore(Path.Combine(root,"demo.db"));
     demo.Initialize(true);
     var list=demo.All();

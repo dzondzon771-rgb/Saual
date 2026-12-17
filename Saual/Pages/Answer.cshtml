@@ -36,9 +36,16 @@ else
             var previous=Model.Input.ElementAtOrDefault(i);
             <section class="card padded question" data-kind="@q.Kind" data-required="@q.Required.ToString().ToLowerInvariant()" role="group" aria-labelledby="q-@i">
                 <h3 id="q-@i">@(i+1). @q.Text @if(q.Required){<em aria-label="Міндетті">*</em>}</h3>
-                @if(q.Kind==Kind.Text)
+                @if(q.Kind.IsText())
                 {
-                    <textarea aria-label="@q.Text" name="answer@(i)" rows="4" maxlength="2000" required="@q.Required" placeholder="Жауабыңызды жазыңыз">@previous?.Text</textarea>
+                    @if(q.Kind==Kind.ShortText)
+                    {
+                        <input type="text" aria-label="@q.Text" name="answer@(i)" maxlength="150" required="@q.Required" placeholder="Қысқа жауап жазыңыз" value="@previous?.Text" />
+                    }
+                    else
+                    {
+                        <textarea aria-label="@q.Text" name="answer@(i)" rows="4" maxlength="2000" required="@q.Required" placeholder="Жауабыңызды жазыңыз">@previous?.Text</textarea>
+                    }
                 }
                 else
                 {

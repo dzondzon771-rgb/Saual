@@ -15,6 +15,7 @@ public class AnalyticsModel(SurveyStore store) : PageModel
     public IActionResult OnGet(int days,string? survey)
     {
         Days=days is 14 or 30 ? days:7;
+        if (string.IsNullOrWhiteSpace(survey)) survey=null;
         Items=store.All();
         if (survey!=null && !Items.Any(item=>item.Id==survey)) return NotFound();
         Selected=survey;

@@ -3,43 +3,61 @@
 @{
     ViewData["Title"] = "Басты бет";
     ViewData["Simple"] = true;
+    var live = Model.Items;
 }
 <div class="public-home">
-    <section class="hero public-hero">
-        <div>
-            <p class="public-kicker">Saual · Электрондық сауалнама жүйесі</p>
-            <h1>Сіздің пікіріңіз маңызды!</h1>
-            <p>Белсенді сауалнаманы таңдап, сұрақтарға жауап беріңіз. Қатысу үшін тіркелу немесе құпиясөз қажет емес.</p>
-            <a class="btn outline" asp-page="/Index">@Icon("lock-keyhole",18) Әкімшіге кіру</a>
+    <section class="landing-hero">
+        <div class="landing-copy">
+            <span class="landing-eyebrow">@Icon("sparkles",16) ҚАЗАҚША САУАЛНАМА ПЛАТФОРМАСЫ</span>
+            <h1>Пікір жинау.<br/><span>Нәтиже шығару.</span></h1>
+            <p>Сауалнаманы оңай құрастырыңыз, сілтемемен бөлісіңіз және нақты жауаптар негізінде шешім қабылдаңыз.</p>
+            <div class="landing-actions">
+                <a class="btn primary" asp-page="/Editor">@Icon("plus",20) Сауалнама құру</a>
+                <a class="btn outline" href="#active-surveys">Сауалнамаға қатысу @Icon("arrow-right",18)</a>
+            </div>
+            <div class="landing-note">@Icon("badge-check",17) Қазақша интерфейс · Тіркелусіз қатысу</div>
         </div>
-        <img class="hero-art" alt="" src="/survey.svg" />
+        <div class="landing-visual" aria-hidden="true">
+            <div class="visual-card">
+                <div class="visual-top"><span class="tile purple">@Icon("clipboard-list",24)</span><div><strong>Сауалнама нәтижесі</strong><small>Интерфейс үлгісі</small></div><span class="status live">Белсенді</span></div>
+                <div class="visual-question">Оқу форматы сізге ұнай ма?</div>
+                <div class="visual-stat"><span>Иә</span><b>72%</b></div><div class="visual-track"><i style="width:72%"></i></div>
+                <div class="visual-stat"><span>Жоқ</span><b>28%</b></div><div class="visual-track secondary"><i style="width:28%"></i></div>
+                <div class="visual-bottom"><span>@Icon("chart-pie",19) Көрнекі статистика</span><span>01 / 06</span></div>
+            </div>
+            <div class="visual-float">@Icon("circle-check",22) <div><strong>Жауап қабылданды</strong><small>Көрсету үлгісі</small></div></div>
+        </div>
     </section>
-    <div class="public-heading">
-        <h2>Белсенді сауалнамалар</h2>
-        <span class="status live">@Model.Items.Count сауалнама</span>
-    </div>
-    @if (Model.Items.Count == 0)
-    {
-        <section class="card padded finish">
-            <h2>Қазір белсенді сауалнама жоқ</h2>
-            <p>Жаңа сауалнамалар жарияланған кезде осы жерде көрсетіледі.</p>
-        </section>
-    }
-    else
-    {
-        <div class="public-grid">
-            @foreach (var item in Model.Items)
-            {
-                var theme = Labels.Themes[item.Theme];
-                <article class="card padded public-survey">
-                    <span class="tile @theme.Color">@Icon(theme.Icon,24)</span>
-                    <h3>@item.Title</h3>
-                    <p class="muted">@item.Questions сұрақ · @theme.Title</p>
-                    @if (item.Sample) { <p class="muted">Үлгі сауалнама</p> }
-                    <a class="btn primary" asp-page="/Answer" asp-route-id="@item.Id">Сауалнамаға қатысу @Icon("arrow-right",18)</a>
-                </article>
-            }
+    <section class="feature-section" aria-labelledby="feature-heading">
+        <div class="section-heading"><div><span class="section-kicker">МҮМКІНДІКТЕР</span><h2 id="feature-heading">Бір платформа. Үш негізгі қадам.</h2></div><p>Қажетті функцияны таңдап, бірден жұмысты бастаңыз.</p></div>
+        <div class="feature-grid">
+            <a class="feature-card" asp-page="/Editor"><span class="feature-icon">@Icon("list-checks",25)</span><h3>Икемді сауалнама құрастырушы</h3><p>Бір және бірнеше таңдау, қысқа және ұзын мәтін, Иә/Жоқ және бағалау шкаласы — алты сұрақ түрі.</p><span class="feature-link">Сауалнама құру @Icon("arrow-right",18)</span></a>
+            <a class="feature-card" href="#active-surveys"><span class="feature-icon mint">@Icon("link-2",25)</span><h3>Сілтеме арқылы тарату</h3><p>Жарияланған сауалнаманың сілтемесін көшіріп, достарыңызға, топтар мен курстарға жіберіңіз.</p><span class="feature-link">Сілтеме алу @Icon("arrow-right",18)</span></a>
+            <a class="feature-card" asp-page="/Analytics"><span class="feature-icon peach">@Icon("chart-pie",25)</span><h3>Көрнекі талдау</h3><p>Жауаптарды бағаналы және дөңгелек диаграммалармен, пайыздық есептермен талдаңыз.</p><span class="feature-link">Нәтижені талдау @Icon("arrow-right",18)</span></a>
         </div>
-    }
-    <footer class="public-footer muted">Saual · Электрондық сауалнама жүйесі</footer>
+    </section>
+    <section id="active-surveys" aria-labelledby="active-heading">
+        <div class="public-heading"><div><span class="section-kicker">ҚАТЫСУ</span><h2 id="active-heading">Белсенді сауалнамалар</h2></div><span class="status live">@live.Count сауалнама</span></div>
+        @if (live.Count == 0)
+        {
+            <section class="card padded finish"><h2>Қазір белсенді сауалнама жоқ</h2><p>Жаңа сауалнамалар жарияланған кезде осы жерде көрсетіледі.</p><a class="btn primary" asp-page="/Editor">Сауалнама құру</a></section>
+        }
+        else
+        {
+            <div class="public-grid">
+                @foreach (var item in live)
+                {
+                    var theme = Labels.Themes[item.Theme];
+                    <article class="card padded public-survey">
+                        <div class="line survey-top"><span class="tile @theme.Color">@Icon(theme.Icon,24)</span><span class="status live">Белсенді</span></div>
+                        <h3>@item.Title</h3>
+                        <p class="muted">@item.Questions сұрақ · @theme.Title @if(item.Sample){<span> · Үлгі</span>}</p>
+                        <div class="survey-actions"><a class="btn primary" asp-page="/Answer" asp-route-id="@item.Id">Қатысу @Icon("arrow-right",18)</a><button type="button" class="btn outline" data-public-share="@Url.Page("/Answer",new{id=item.Id})" aria-label="Сауалнама сілтемесін көшіру">@Icon("copy",18) Сілтеме</button></div>
+                        <div class="share-feedback" role="status"></div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+    <footer class="public-footer"><a class="brand" asp-page="/Home"><img src="/logo.svg" width="30" height="30" alt=""/>Saual</a><span>Электрондық сауалнама жүйесі</span><a asp-page="/Index">Басқару тақтасы @Icon("arrow-up-right",16)</a></footer>
 </div>

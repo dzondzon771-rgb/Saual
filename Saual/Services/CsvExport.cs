@@ -38,7 +38,7 @@ public static class CsvExport
                 var items=result.Distribution.DefaultIfEmpty(new Share("Жазбаша жауап",result.Answered,0));
                 foreach (var x in items)
                     Line(q.Text,q.Kind.Kk(),result.Answered.ToString(),result.Skipped.ToString(),
-                         x.Label,x.Count.ToString(),q.Kind==Kind.Text?"":$"{x.Percent:0.#}%", result.Conclusion());
+                         x.Label,x.Count.ToString(),q.Kind.IsText()?"":$"{x.Percent:0.#}%", result.Conclusion());
             }
         }
         return [..Encoding.UTF8.GetPreamble(),..Encoding.UTF8.GetBytes(csv.ToString())];

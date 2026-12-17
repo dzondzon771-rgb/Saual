@@ -33,7 +33,7 @@ public class AnswerModel(SurveyStore store) : PageModel
         Survey=s;
         Input=s.Form.Questions.Select((q,i)=>{
             var values=Request.Form[$"answer{i}"];
-            return q.Kind==Kind.Text ? Answer.Written(values.ToString().Trim()) :
+            return q.Kind.IsText() ? Answer.Written(values.ToString().Trim()) :
                 Answer.Choice(values.Select(v=>int.TryParse(v,out int p)?p:-1).ToArray());
         }).ToArray();
         try

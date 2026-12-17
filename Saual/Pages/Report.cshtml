@@ -80,7 +80,7 @@ else
         <section class="card padded result">
             <h3><span>@(i+1).</span> @r.Question.Text</h3>
             <div class="metadata"><span>@r.Question.Kind.Kk()</span><span>@r.Answered жауап</span>@if(r.Skipped!=0){<span>@r.Skipped адам өткізіп жіберді</span>}</div>
-            @if (r.Question.Kind==Kind.Text)
+            @if (r.Question.Kind.IsText())
             {
                 if(r.Answered==0){<p class="muted">Жазбаша жауап жоқ.</p>}
                 else {
@@ -91,6 +91,29 @@ else
             }
             else
             {
+                @if(r.Question.Kind!=Kind.Multiple && r.Answered>0)
+                {
+                    var colors = new[]{"#6554df","#12a88b","#f4a340","#4285f4","#e86b9c","#8b9cb8"};
+                    decimal offset=0;
+                    var stops=new List<string>();
+                    for(int j=0;j<r.Distribution.Length;j++)
+                    {
+                        var part=r.Distribution[j];
+                        var end=offset+100m*part.Count/r.Answered;
+                        if(part.Count>0) stops.Add(colors[j%colors.Length]+" "+Css(offset)+" "+Css(Math.Min(100m,end)));
+                        offset=end;
+                    }
+                    <div class="question-chart">
+                        <div class="question-donut" style="background:conic-gradient(@string.Join(",",stops))" role="img" aria-label="Жауаптардың үлестірімі"><div><strong>@r.Answered</strong><small>жауап</small></div></div>
+                        <div class="chart-key">
+                            @for(int j=0;j<r.Distribution.Length;j++)
+                            {
+                                var part=r.Distribution[j];
+                                <div><i style="background:@colors[j%colors.Length]"></i><span>@part.Label</span><strong>@part.Percent.ToString("0.#")%</strong></div>
+                            }
+                        </div>
+                    </div>
+                }
                 <div class="distribution">
                     @foreach(var part in r.Distribution){
                         <div class="part">

@@ -55,13 +55,15 @@
             <input class="prompt" required maxlength="300" aria-label="Сұрақ мәтіні" placeholder="Сұрағыңызды жазыңыз"/>
             <select class="kind" aria-label="Сұрақ түрі">
                 <option value="0">Бір жауап</option><option value="1">Бірнеше жауап</option>
-                <option value="2">Бағалау (1–5)</option><option value="3">Ашық сұрақ</option>
+                <option value="2">Бағалау (1–5)</option><option value="3">Ұзын мәтін</option><option value="4">Иә / Жоқ</option><option value="5">Қысқа мәтін</option>
             </select>
         </div>
         <div class="options"></div>
         <button type="button" class="text-button" data-option>@Icon("plus",17) Нұсқа қосу</button>
         <div class="scale" hidden><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
         <p class="muted written" hidden>Қатысушы өз жауабын мәтін түрінде жазады (2000 таңбаға дейін).</p>
+        <p class="muted yes-no" hidden>Жауап нұсқалары: Иә / Жоқ.</p>
+        <p class="muted short-text" hidden>Қысқа мәтіндік жауап (150 таңбаға дейін).</p>
         <div class="required-line"><label class="switch"><input type="checkbox" class="required"/><i></i> Міндетті сұрақ</label></div>
     </section>
 </template>

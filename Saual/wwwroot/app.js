@@ -13,6 +13,14 @@ document.addEventListener('click',e=>{
     if(element.hasAttribute('data-close')) element.closest('dialog').close();
     if(element.hasAttribute('data-dismiss')) element.closest('.toast').remove();
     if(element.dataset.dialog) { closeMenus(); document.getElementById(element.dataset.dialog).showModal(); }
+    if(element.hasAttribute('data-public-share')) {
+        const url=new URL(element.dataset.publicShare,location.href).href;
+        const status=element.closest('.public-survey').querySelector('.share-feedback');
+        (async()=>{
+            try { await navigator.clipboard.writeText(url);status.textContent='Сілтеме көшірілді!'; }
+            catch { const field=document.createElement('input');field.value=url;field.readOnly=true;field.setAttribute('aria-label','Сауалнама сілтемесі');status.replaceChildren(field);field.select(); }
+        })();
+    }
     if(element.dataset.share) {
         closeMenus();
         $('#shareLink').value=new URL('/s/'+element.dataset.share,location.origin).href;
@@ -103,7 +111,7 @@ if($('#answer')){
     function update(){
         let count=0;
         questions.forEach(q=>{
-            const area=$('textarea',q),required=q.dataset.required==='true';
+            const area=$('textarea,input[type=text]',q),required=q.dataset.required==='true';
             const answered=area ? !!area.value.trim() : !!$('input:checked',q);
             if(answered)count++;
             if(area)validateText(area);
