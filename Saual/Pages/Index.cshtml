@@ -11,7 +11,10 @@
     <div>
         <h1>Менің сауалнамаларым</h1>
         <p>Сауалнама құрыңыз, жауап жинаңыз және нәтижелерді талдаңыз.</p>
-        <a asp-page="/Editor" class="btn primary">@Icon("plus",21) Жаңа сауалнама</a>
+        <div class="actions">
+            <a asp-page="/Editor" class="btn primary">@Icon("plus",21) Жаңа сауалнама</a>
+            <a asp-page="/Catalog" class="btn outline">@Icon("layout-grid",18) Каталог</a>
+        </div>
     </div>
     <img class="hero-art" alt="" src="/survey.svg" />
 </section>

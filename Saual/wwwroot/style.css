@@ -21,10 +21,9 @@ h3{font-size:17px;font-weight:635;line-height:1.5;letter-spacing:-.23px}
 [hidden],.only-print{display:none!important}
 .wrap{max-width:1216px;margin-inline:auto;width:calc(100% - 112px)}
 .top{background:white;box-shadow:0 1px #e6ebf3}
-.bar,.brand,nav,nav a,.utilities,.profile,.actions,.line,.btn,.square,.metric,.tile,.row-actions,.status,.item-title,.tools,.toolbar,.filters,.search,.report-name,.report-stats,.metadata,.back,.switch,.text-button,.add-question,.sep,.sample-note,.notice,.error,.rank a{display:flex;align-items:center}
+.bar,nav,nav a,.utilities,.profile,.actions,.line,.btn,.square,.metric,.tile,.row-actions,.status,.item-title,.tools,.toolbar,.filters,.search,.report-name,.report-stats,.metadata,.back,.switch,.text-button,.add-question,.sep,.sample-note,.notice,.error,.rank a{display:flex;align-items:center}
 .line,.toolbar{justify-content:space-between;gap:16px}
 .bar{height:76px}
-.brand{gap:10px;font-size:26px;font-weight:775;letter-spacing:-1.1px;line-height:1.1;color:#172445}
 nav{align-self:stretch;gap:36px;margin-left:clamp(50px,6.3vw,103px)}
 nav a{font-weight:555;color:#58657d;position:relative;gap:9px;height:100%}
 nav a.active{font-weight:640}
@@ -161,7 +160,6 @@ dialog .actions{margin-top:23px}#help,.preview-dialog{width:min(690px,94vw)}
 .preview-question{margin-top:20px;border-top:1px solid var(--line);padding-top:17px}
 .preview-question h3{margin-bottom:14px}
 .simple .bar{justify-content:center;height:66px}
-.simple .brand{font-size:23px}.simple .brand img{width:33px;height:33px}
 .respond{max-width:740px;margin:0 auto 60px}
 .survey-header h1{margin:17px 0 12px;font-size:28px}
 .preserve{white-space:pre-wrap;line-height:1.65}
@@ -270,7 +268,7 @@ dialog .actions{margin-top:23px}#help,.preview-dialog{width:min(690px,94vw)}
 }
 @media(max-width:740px){
     .wrap{width:calc(100% - 32px)}
-    .bar{display:flex;flex-wrap:wrap;height:auto;padding-top:14px}.brand{font-size:23px;gap:7px}.brand img{width:32px;height:32px}
+    .bar{display:flex;flex-wrap:wrap;height:auto;padding-top:14px}
     .profile-name{display:block;max-width:108px;font-size:13px}.profile{gap:8px}.avatar{width:33px;height:33px}
     nav{order:3;width:100%;margin:6px 0 0;justify-content:space-around;gap:8px}
     nav a{height:49px;gap:6px;font-size:13px}
@@ -351,15 +349,3 @@ dialog .actions{margin-top:23px}#help,.preview-dialog{width:min(690px,94vw)}
     .conclusion h2{break-after:avoid}.conclusion li{break-inside:avoid}
     .report-head>.line{display:block}.report-name .tile{display:none}
 }
-
-/* Public survey catalogue */
-.public-home{max-width:1100px;margin:24px auto 48px}
-.public-hero{min-height:230px}
-.public-hero .public-kicker{font-size:12px;font-weight:650;margin:0 0 12px}
-.public-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 16px;flex-wrap:wrap}
-.public-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
-.public-survey{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
-.public-survey h3{overflow-wrap:anywhere;font-size:19px}
-.public-survey .btn{margin-top:auto;width:100%;white-space:normal;text-align:center}
-.public-footer{text-align:center;margin:32px 0;font-size:13px}
-@media(max-width:600px){.public-home{margin:12px auto 32px}.public-hero{min-height:0}.public-hero>div{max-width:100%}.public-hero .hero-art{display:none}.public-heading h2{font-size:20px}}

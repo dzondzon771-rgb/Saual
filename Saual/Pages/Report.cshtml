@@ -28,7 +28,8 @@ else
     var theme=Labels.Themes[s.Form.Theme];
     var latest=Model.Rows.FirstOrDefault();
     var summary=Model.Items.First(x=>x.Id==s.Id);
-    <section class="card padded report-head">
+    <section class="card padded report-head" data-count="@s.Total" data-revision="@s.Revision"
+             data-counter="@(s.State==SurveyState.Live ? Url.Page("/Report", "Count", new { id=s.Id }) : null)">
         <div class="line">
             <div class="report-name">
                 <span class="tile @theme.Color">@Icon(theme.Icon,24)</span>
@@ -79,8 +80,18 @@ else
         var r=Model.Results[i];
         <section class="card padded result">
             <h3><span>@(i+1).</span> @r.Question.Text</h3>
-            <div class="metadata"><span>@r.Question.Kind.Kk()</span><span>@r.Answered жауап</span>@if(r.Skipped!=0){<span>@r.Skipped адам өткізіп жіберді</span>}</div>
-            @if (r.Question.Kind==Kind.Text)
+            <div class="metadata">
+                <span>@r.Question.Kind.Kk()</span><span>@r.Answered жауап</span>
+                @if(r.Skipped!=0){<span>@r.Skipped адам өткізіп жіберді</span>}
+                @if (r.Answered > 0 && !r.Question.IsWritten && r.Question.Kind != Kind.Multiple)
+                {
+                    <button class="chart-switch no-print" type="button" aria-pressed="false"
+                            aria-label="@(i+1)-сұрақтың дөңгелек диаграммасы" title="Диаграмма түрін ауыстыру">
+                        @Icon("chart-pie",17) @Icon("chart-column",17)
+                    </button>
+                }
+            </div>
+            @if (r.Question.IsWritten)
             {
                 if(r.Answered==0){<p class="muted">Жазбаша жауап жоқ.</p>}
                 else {
@@ -93,7 +104,7 @@ else
             {
                 <div class="distribution">
                     @foreach(var part in r.Distribution){
-                        <div class="part">
+                        <div class="part" data-votes="@part.Count">
                             <div class="line"><span>@part.Label</span><div><span class="muted">@part.Count</span><strong>@part.Percent.ToString("0.#")%</strong></div></div>
                             <div class="track"><div style="width:@Css(part.Percent)"></div></div>
                         </div>

@@ -1,45 +1,86 @@
 @page "/"
-@model HomeModel
 @{
-    ViewData["Title"] = "Басты бет";
+    ViewData["Title"] = "Электрондық сауалнама платформасы";
     ViewData["Simple"] = true;
+    ViewData["Landing"] = true;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var features = new[] {
+        ("list-checks", "Сауалнама құрастырушы", "Алты сұрақ түрінен таңдаңыз. Бір не бірнеше жауап, қысқа не толық мәтін, «Иә/Жоқ» және бағалау шкаласы бар."),
+        ("link-2", "Сілтеме арқылы тарату", "Сауалнаманы жариялап, сілтемесін топқа немесе бүкіл курсқа жіберіңіз."),
+        ("chart-pie", "Көрнекі талдау", "Диаграммалардан жауаптардың үлесін, орташа бағаны және күн сайынғы өзгерісті көріңіз."),
+        ("lock-keyhole", "Жеке кабинет", "Әр автор өз сауалнамаларын басқарады. Жауаптар мен есептерді тек автор көреді."),
+        ("users", "Студенттер мен оқытушылар", "Екі рөл де сауалнама құрып, басқалардың сауалнамаларына қатыса алады."),
+        ("download", "Нәтижелерді экспорттау", "Жауаптарды Excel үшін CSV файлына жүктеңіз немесе есепті PDF ретінде сақтаңыз.")
+    };
+    var steps = new[] {
+        ("Тіркеліңіз", "Студент немесе оқытушы ретінде жеке аккаунт ашыңыз."),
+        ("Сауалнама құрыңыз", "Сұрақтар қосып, сауалнаманы алдын ала қарап, жариялаңыз."),
+        ("Сілтемені бөлісіңіз", "Қатысушылар сілтеме немесе каталог арқылы жауап береді."),
+        ("Нәтижені талдаңыз", "Диаграммаларды қарап, деректерді жүктеп алыңыз.")
+    };
 }
-<div class="public-home">
-    <section class="hero public-hero">
-        <div>
-            <p class="public-kicker">Saual · Электрондық сауалнама жүйесі</p>
-            <h1>Сіздің пікіріңіз маңызды!</h1>
-            <p>Белсенді сауалнаманы таңдап, сұрақтарға жауап беріңіз. Қатысу үшін тіркелу немесе құпиясөз қажет емес.</p>
-            <a class="btn outline" asp-page="/Index">@Icon("lock-keyhole",18) Әкімшіге кіру</a>
+<section class="page-width welcome">
+    <div>
+        <span class="college">Политехникалық колледжге арналған</span>
+        <h1>Электрондық сауалнама платформасы</h1>
+        <p>Колледж студенттері мен оқытушыларына арналған сауалнама құру, тарату және нәтижелерді талдау жүйесі.</p>
+        <div class="actions">
+            @if (signedIn) {
+                <a asp-page="/Index" class="btn primary">Жеке кабинет @Icon("arrow-right",17)</a>
+                <a asp-page="/Editor" class="btn outline">Сауалнама құру</a>
+            } else {
+                <a href="/auth/login" class="btn primary">Жүйеге кіру @Icon("arrow-right",17)</a>
+                <a href="/auth/sign-up" class="btn outline">Тіркелу</a>
+            }
         </div>
-        <img class="hero-art" alt="" src="/survey.svg" />
-    </section>
-    <div class="public-heading">
-        <h2>Белсенді сауалнамалар</h2>
-        <span class="status live">@Model.Items.Count сауалнама</span>
     </div>
-    @if (Model.Items.Count == 0)
-    {
-        <section class="card padded finish">
-            <h2>Қазір белсенді сауалнама жоқ</h2>
-            <p>Жаңа сауалнамалар жарияланған кезде осы жерде көрсетіледі.</p>
-        </section>
-    }
-    else
-    {
-        <div class="public-grid">
-            @foreach (var item in Model.Items)
-            {
-                var theme = Labels.Themes[item.Theme];
-                <article class="card padded public-survey">
-                    <span class="tile @theme.Color">@Icon(theme.Icon,24)</span>
-                    <h3>@item.Title</h3>
-                    <p class="muted">@item.Questions сұрақ · @theme.Title</p>
-                    @if (item.Sample) { <p class="muted">Үлгі сауалнама</p> }
-                    <a class="btn primary" asp-page="/Answer" asp-route-id="@item.Id">Сауалнамаға қатысу @Icon("arrow-right",18)</a>
+    <figure>
+        <img alt="Шеберханада бірге жұмыс істеп отырған колледж студенттері" src="/campus.webp" width="1344" height="756" fetchpriority="high" />
+        <figcaption>
+            <span class="tile">@Icon("chart-column",21)</span>
+            <div>Нәтижелер нақты уақытта
+                <small>@Icon("circle-check",15) Диаграммалар мен пайыздар</small>
+            </div>
+        </figcaption>
+    </figure>
+    <a class="mobile-catalog" asp-page="/Catalog">Сауалнамалар каталогы @Icon("arrow-right",17)</a>
+</section>
+<section class="features" id="features">
+    <div class="page-width">
+        <h2>Сауалнамамен жұмыс істеуге қажеттінің бәрі</h2>
+        <p>POLYTECH SURVEY оқу сапасын бағалауға, пікір жинауға және шешім қабылдауға көмектеседі.</p>
+        <div class="feature-grid">
+            @foreach (var (icon,title,description) in features) {
+                <article class="card">
+                    <span class="tile">@Icon(icon)</span>
+                    <h3>@title</h3>
+                    <p>@description</p>
                 </article>
             }
         </div>
-    }
-    <footer class="public-footer muted">Saual · Электрондық сауалнама жүйесі</footer>
-</div>
+    </div>
+</section>
+<section class="steps page-width" id="steps">
+    <h2>Қалай жұмыс істейді</h2>
+    <ol>
+        @foreach (var (title,description) in steps) {
+            <li><h3>@title</h3><p>@description</p></li>
+        }
+    </ol>
+    <div class="start-panel">
+        @if (signedIn) {
+            <div><h2>Жаңа сауалнама құрыңыз</h2><p>Сұрақтар қосып, сілтемені топқа жіберіңіз.</p></div>
+            <a class="btn" asp-page="/Editor">Сауалнама құру @Icon("plus",17)</a>
+        } else {
+            <div><h2>Бүгін бірінші сауалнамаңызды құрыңыз</h2><p>Тіркелу тегін және бір минуттан аз уақыт алады.</p></div>
+            <a class="btn" href="/auth/sign-up">Тіркелу @Icon("arrow-right",17)</a>
+        }
+    </div>
+</section>
+<footer class="public-footer">
+    <div class="page-width">
+        <partial name="_Brand" />
+        <a asp-page="/Catalog">Сауалнамалар каталогы</a>
+        <small>© @Labels.Now.Year POLYTECH SURVEY. Политехникалық колледж</small>
+    </div>
+</footer>

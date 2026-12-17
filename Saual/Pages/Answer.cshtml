@@ -13,6 +13,7 @@
         <span class="tile @(Model.Done?"teal":"amber")">@Icon(Model.Done?"circle-check-big":"lock-keyhole",36)</span>
         <h1>@(Model.Done?"Жауабыңыз қабылданды!":"Сауалнама аяқталды")</h1>
         <p>@(Model.Done?"Уақыт бөліп, пікір білдіргеніңізге рақмет.":"Бұл сауалнамаға жауап қабылдау тоқтатылды.")</p>
+        <a asp-page="/Catalog" class="btn primary">Каталогқа оралу</a>
         @if(s.State==SurveyState.Live) {<a class="btn outline" asp-page="/Answer" asp-route-id="@s.Id">Келесі қатысушы @Icon("arrow-right",16)</a>}
     </section>
 }
@@ -36,9 +37,13 @@ else
             var previous=Model.Input.ElementAtOrDefault(i);
             <section class="card padded question" data-kind="@q.Kind" data-required="@q.Required.ToString().ToLowerInvariant()" role="group" aria-labelledby="q-@i">
                 <h3 id="q-@i">@(i+1). @q.Text @if(q.Required){<em aria-label="Міндетті">*</em>}</h3>
-                @if(q.Kind==Kind.Text)
+                @if(q.Kind==Kind.ShortText)
                 {
-                    <textarea aria-label="@q.Text" name="answer@(i)" rows="4" maxlength="2000" required="@q.Required" placeholder="Жауабыңызды жазыңыз">@previous?.Text</textarea>
+                    <input type="text" aria-label="@q.Text" name="answer@(i)" maxlength="@q.TextLimit" required="@q.Required" placeholder="Қысқа жауап" value="@previous?.Text" />
+                }
+                else if(q.Kind==Kind.Text)
+                {
+                    <textarea aria-label="@q.Text" name="answer@(i)" rows="4" maxlength="@q.TextLimit" required="@q.Required" placeholder="Жауабыңызды жазыңыз">@previous?.Text</textarea>
                 }
                 else
                 {

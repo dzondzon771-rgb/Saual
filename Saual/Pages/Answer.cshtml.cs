@@ -16,24 +16,21 @@ public class AnswerModel(SurveyStore store) : PageModel
 
     public IActionResult OnGet(string id, bool preview)
     {
-        var s = store.Find(id);
+        Preview = preview && User.Identity?.IsAuthenticated == true;
+        var s = Preview ? store.Find(id) : store.PublicForm(id);
         if (s==null) return NotFound();
-        bool admin = string.IsNullOrWhiteSpace(HttpContext.RequestServices
-            .GetRequiredService<IConfiguration>()["SAUAL_ADMIN_PASSWORD"]) || User.Identity?.IsAuthenticated==true;
-        Preview=preview && admin;
-        if (s.State==SurveyState.Draft && !Preview) return NotFound();
         Survey=s;
         Done=TempData["Done"] as string==id;
         return Page();
     }
     public IActionResult OnPost(string id,int revision,Guid token)
     {
-        var s=store.Find(id);
+        var s=store.PublicForm(id);
         if (s==null || s.State==SurveyState.Draft) return NotFound();
         Survey=s;
         Input=s.Form.Questions.Select((q,i)=>{
             var values=Request.Form[$"answer{i}"];
-            return q.Kind==Kind.Text ? Answer.Written(values.ToString().Trim()) :
+            return q.IsWritten ? Answer.Written(values.ToString().Trim()) :
                 Answer.Choice(values.Select(v=>int.TryParse(v,out int p)?p:-1).ToArray());
         }).ToArray();
         try

@@ -1,0 +1,62 @@
+@page "/auth/{mode}"
+@model AccountModel
+@{
+    ViewData["Title"]=Model.Register ? "Тіркелу" : "Жүйеге кіру";
+    ViewData["Simple"]=true;
+    ViewData["Account"]=true;
+    var next = Request.Query["returnUrl"].ToString();
+}
+<div class="account-page">
+    <aside class="account-side">
+        <partial name="_Brand" />
+        <div>
+            <h2>Пікіріңіз — колледждің дамуына үлес.</h2>
+            <p>Сауалнамалар құрыңыз, жауаптар жинаңыз және нәтижелерді бір жерде талдаңыз.</p>
+        </div>
+        <small>© @Labels.Now.Year POLYTECH SURVEY</small>
+    </aside>
+    <div class="account-main">
+        <form method="post" class="account-form" asp-route-returnUrl="@next">
+            <h1>@ViewData["Title"]</h1>
+            <p class="account-hint">@(Model.Register?"Жеке аккаунт ашып, сауалнамалар құруды бастаңыз.":"Электрондық поштаңыз бен құпиясөзіңізді енгізіңіз.")</p>
+            @if (Model.Error!=null) { <p class="error" role="alert">@Model.Error</p> }
+            @if (Model.Register)
+            {
+                <label class="field">Аты-жөні
+                    <input name="FullName" value="@Model.FullName" autocomplete="name" minlength="2" maxlength="64" required placeholder="Айгерім Сәрсенова" />
+                </label>
+            }
+            <label class="field">Электрондық пошта
+                <input name="Email" type="email" value="@Model.Email" autocomplete="username" required maxlength="254" placeholder="name@@college.kz"/>
+            </label>
+            <div class="passwords">
+                <label class="field">Құпиясөз
+                    <input type="password" name="password" required minlength="8" maxlength="128"
+                        placeholder="@(Model.Register?"Кемінде 8 таңба":"")" autocomplete="@(Model.Register?"new-password":"current-password")" />
+                </label>
+                @if (Model.Register) {
+                    <label class="field">Құпиясөзді қайталау
+                        <input type="password" name="confirm" required minlength="8" maxlength="128" autocomplete="new-password"/>
+                    </label>
+                }
+            </div>
+            @if (Model.Register)
+            {
+                <fieldset class="roles">
+                    <legend>Пайдаланушы рөлі</legend>
+                    <div>
+                        <label><input type="radio" name="Role" value="student" checked="@(Model.Role!="teacher")" />@Icon("graduation-cap",19) Студент</label>
+                        <label><input type="radio" name="Role" value="teacher" checked="@(Model.Role=="teacher")" />@Icon("presentation",19) Оқытушы</label>
+                    </div>
+                </fieldset>
+            }
+            <button class="btn primary">@ViewData["Title"]</button>
+            @if(Model.Register) {
+                <p>Аккаунтыңыз бар ма? <a asp-page="/Account" asp-route-mode="login" asp-route-returnUrl="@next">Жүйеге кіру</a></p>
+            } else {
+                <p>Аккаунтыңыз жоқ па? <a asp-page="/Account" asp-route-mode="sign-up" asp-route-returnUrl="@next">Тіркелу</a></p>
+                <a href="/login" class="admin-link">@Icon("lock-keyhole",14) Әкімшіге кіру</a>
+            }
+        </form>
+    </div>
+</div>

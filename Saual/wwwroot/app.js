@@ -103,7 +103,7 @@ if($('#answer')){
     function update(){
         let count=0;
         questions.forEach(q=>{
-            const area=$('textarea',q),required=q.dataset.required==='true';
+            const area=$('textarea,input[type="text"]',q),required=q.dataset.required==='true';
             const answered=area ? !!area.value.trim() : !!$('input:checked',q);
             if(answered)count++;
             if(area)validateText(area);
@@ -121,3 +121,48 @@ if($('#answer')){
     form.addEventListener('submit',()=>{ $('.submit-line button').disabled=true; });
     window.addEventListener('pageshow',e=>{ update(); if(e.persisted) location.reload(); });
 }
+
+// Refresh a live report when the response count changes, without interrupting a dialog.
+const report=$('.report-head[data-counter]');
+if(report){
+    let checking=false;
+    const busy=()=>document.hidden || $('dialog[open],.menu[open],select:focus') || window.getSelection().toString();
+    async function checkReport(){
+        if(checking || busy())return;
+        checking=true;
+        try{
+            const response=await fetch(report.dataset.counter,{redirect:'error'});
+            if(!response.ok)return;
+            const stats=await response.json();
+            if(!busy() && (stats.total!==Number(report.dataset.count) ||
+                stats.revision!==Number(report.dataset.revision)))location.reload();
+        }catch{
+            // Keep the current report visible if a request fails.
+        }finally{checking=false;}
+    }
+    setInterval(checkReport,8000);
+    document.addEventListener('visibilitychange',checkReport);
+}
+
+// Only single-choice questions have mutually exclusive slices.
+$$('.chart-switch').forEach(button=>{
+    const card=button.closest('.result');
+    const parts=$$('.part',card);
+    const total=parts.reduce((sum,part)=>sum+Number(part.dataset.votes),0);
+    let count=0;
+    const stops=parts.map((part,i)=>{
+        const color='hsl('+((255+i*137)%360)+' 64% 52%)';
+        part.style.setProperty('--slice',color);
+        const start=100*count/total;
+        count+=Number(part.dataset.votes);
+        return color+' '+start+'% '+(100*count/total)+'%';
+    });
+    const pie=document.createElement('div');
+    pie.className='survey-pie no-print';
+    pie.style.backgroundImage='conic-gradient('+stops.join(',')+')';
+    pie.setAttribute('aria-hidden','true');
+    $('.distribution',card).before(pie);
+    button.addEventListener('click',()=>{
+        button.setAttribute('aria-pressed',String(card.classList.toggle('show-pie')));
+    });
+});

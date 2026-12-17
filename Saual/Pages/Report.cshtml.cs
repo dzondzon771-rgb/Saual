@@ -24,6 +24,11 @@ public class ReportModel(SurveyStore store) : PageModel
         Results=Statistics.Calculate(Survey,Rows);
         return Page();
     }
+    public IActionResult OnGetCount(string id)
+    {
+        var version = store.ResponseCount(id);
+        return version is { } v ? new JsonResult(new { v.Total, v.Revision }) : NotFound();
+    }
     public IActionResult OnGetCsv(string id,bool details)
     {
         if (store.Results(id) is not {} data) return NotFound();

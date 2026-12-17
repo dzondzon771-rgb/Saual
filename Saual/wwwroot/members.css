@@ -1,0 +1,71 @@
+.admin-access {width:min(100%,448px);margin:clamp(24px,7vh,100px) auto 60px}
+.admin-access h1 {font-size:25px;margin:16px 0 12px}
+.admin-access .field {margin-top:19px}
+.admin-access .btn {width:100%;margin:24px 0 18px}
+.admin-access .back {justify-content:center}
+.directory-title {margin:6px 0 26px}
+.directory-title p {display:flex;align-items:center;gap:6px;margin-bottom:7px;font-weight:580;font-size:13px;color:var(--blue)}
+.members {overflow:hidden}
+.member-filter {display:flex;align-items:center;gap:12px;padding:20px 24px}
+.member-filter .search {height:42px;flex:1;min-width:0}
+.member-filter select {width:165px;font-size:13px}
+.member-filter .btn {min-width:90px}
+.member-table {width:100%;border-collapse:collapse;text-align:left;table-layout:fixed}
+.member-table th,.member-table td {border-top:1px solid var(--line);padding:17px 10px}
+.member-table th {color:var(--muted);font-weight:550;font-size:12px;background:#f8f9fc;padding-block:13px}
+.member-table th:first-child,.member-table td:first-child {width:35%;padding-left:24px}
+.member-table th:nth-child(3),.member-table td:nth-child(3) {text-align:center;font-variant-numeric:tabular-nums}
+.member-table th:last-child,.member-table td:last-child {text-align:right;width:148px;padding-right:24px}
+.member-table tbody tr:hover {background:#fbfbff}
+.member-identity {display:flex;align-items:center;gap:12px;min-width:0}
+.member-identity>div {min-width:0;overflow-wrap:anywhere}
+.member-identity strong {font-weight:620}
+.member-identity small {display:block;color:var(--muted);margin-top:3px;font-size:12px}
+.member-table .blocked {color:#ad2444;background:#fff0f3;--dot:#db4261}
+.member-table .btn {display:inline-flex;font-size:12px}
+.member-pages {display:flex;align-items:center;justify-content:space-between;padding:14px 24px;color:var(--muted);border-top:1px solid var(--line);font-size:13px}
+.member-pages .square {border:1px solid var(--line)}
+.directory .empty p {margin-top:8px}
+.member-dialog .member-identity {padding:16px 0;border-block:1px solid var(--line);margin:16px 0 22px}
+.member-dialog p {font-size:13px;margin:14px 0 24px;line-height:1.6}
+.narrow {display:none}
+@media(max-width:1000px) {
+  .member-filter {padding:16px;gap:8px}
+  .member-filter select {width:145px}
+  .member-table th,.member-table td {padding-inline:5px;font-size:12px}
+  .member-table td:first-child,.member-table th:first-child {padding-left:16px;width:30%}
+  .member-table td:last-child,.member-table th:last-child {width:128px;padding-right:16px}
+  .member-table .avatar {display:none}
+}
+@media(max-width:820px) {
+  .member-filter {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto}
+  .member-filter .search {grid-column:1/-1;grid-row:1;width:100%}
+  .member-filter select {width:100%}
+  .member-table,.member-table tbody,.member-table td {display:block}
+  .member-table thead {display:none}
+  .member-table tbody tr {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;border-top:1px solid var(--line);padding:18px}
+  .member-table tr td,.member-table tr td:first-child,.member-table tr td:last-child {padding:0;border:0;width:auto}
+  .member-table td:first-child {grid-area:1/1/2/4}
+  .member-table .avatar {display:grid}
+  .member-table td:nth-child(3) {text-align:left;color:var(--muted)}
+  .member-table td:nth-child(4) {grid-area:3/1/4/3}
+  .member-table td:nth-child(5) {grid-area:2/3;text-align:right}
+  .member-table .status {font-size:11px}
+  .member-table .narrow {display:inline}
+  .member-identity strong {font-size:14px}
+  .member-pages {padding:12px 16px}
+}
+@media(max-width:520px) {
+  .member-filter {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .member-filter .btn {grid-column:1/-1;grid-row:3}
+  .member-filter .square {grid-column:2;grid-row:1;justify-self:end;margin-right:4px;background:white}
+  .member-filter:has(.square) .search input {padding-right:24px}
+  .member-filter select {padding-left:9px;padding-right:25px;background-position:center right 6px;font-size:12px}
+  .member-table tbody tr {gap:10px;padding:16px}
+  .member-table .btn {min-height:34px;padding:6px 9px}
+}
+@media(max-width:370px) {
+  .member-table .status {padding:4px 7px}
+  .member-table tbody tr {padding:13px;gap:9px}
+  .member-table tr td {font-size:11px}
+}

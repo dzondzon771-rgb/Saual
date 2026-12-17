@@ -1,0 +1,136 @@
+@page "/admin/users"
+@model UsersModel
+@{
+    ViewData["Title"] = "Пайдаланушылар";
+    ViewData["Nav"] = "users";
+    var list = Model.Directory;
+    var filtered = !string.IsNullOrEmpty(Model.Search) || !string.IsNullOrEmpty(Model.Role) || !string.IsNullOrEmpty(Model.Status);
+}
+<section class="directory">
+    <header class="directory-title">
+        <p>@Icon("lock-keyhole",15) Әкімші панелі</p>
+        <h1>Пайдаланушылар</h1>
+    </header>
+    <div class="metrics">
+        @foreach (var (icon, color, label, count) in new[] {
+            ("users", "purple", "Барлығы", list.Total),
+            ("graduation-cap", "blue", "Студенттер", list.Students),
+            ("presentation", "teal", "Оқытушылар", list.Teachers),
+            ("circle-pause", "rose", "Бұғатталған", list.Blocked)
+        }) {
+            <div class="metric card">
+                <span class="tile @color">@Icon(icon,24)</span>
+                <div><span>@label</span><strong>@count</strong></div>
+            </div>
+        }
+    </div>
+    <section class="card members" aria-label="Тіркелген пайдаланушылар">
+        <form method="get" class="member-filter">
+            <label class="search">@Icon("search",18)
+                <input type="search" name="Search" aria-label="Аты-жөні немесе пошта бойынша іздеу"
+                       placeholder="Аты-жөні немесе пошта" value="@Model.Search" maxlength="254" />
+            </label>
+            <select name="Role" aria-label="Рөл бойынша сүзу">
+                <option value="">Барлық рөл</option>
+                <option value="student" selected="@(Model.Role=="student")">Студент</option>
+                <option value="teacher" selected="@(Model.Role=="teacher")">Оқытушы</option>
+            </select>
+            <select name="Status" aria-label="Күйі бойынша сүзу">
+                <option value="">Барлық күй</option>
+                <option value="active" selected="@(Model.Status=="active")">Белсенді</option>
+                <option value="blocked" selected="@(Model.Status=="blocked")">Бұғатталған</option>
+            </select>
+            <button class="btn primary">Іздеу</button>
+            @if (filtered) {
+                <a class="square" asp-page="/Users" aria-label="Сүзгілерді тазарту" title="Сүзгілерді тазарту">@Icon("x")</a>
+            }
+        </form>
+        @if (list.Matches > 0) {
+            <table class="member-table">
+                <thead>
+                    <tr><th>Аты-жөні және пошта</th><th>Рөлі</th><th>Сауалнама</th><th>Тіркелген күні</th><th>Күйі</th><th>Әрекет</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var member in list.Members) {
+                    <tr>
+                        <td>
+                            <div class="member-identity">
+                                <span class="avatar" aria-hidden="true">@System.Globalization.StringInfo.GetNextTextElement(member.Name).ToUpper()</span>
+                                <div><strong>@member.Name</strong><small>@member.Email</small></div>
+                            </div>
+                        </td>
+                        <td><span class="member-role">@(member.Role=="teacher" ? "Оқытушы" : "Студент")</span></td>
+                        <td>@member.Surveys<span class="narrow"> сауалнама</span></td>
+                        <td class="date"><span class="narrow">Тіркелген күні </span>@(member.Registered is DateTime d ? DateStamp(d) : "—")</td>
+                        <td><span class="status @(member.Blocked ? "blocked" : "live")">@(member.Blocked ? "Бұғатталған" : "Белсенді")</span></td>
+                        <td>
+                            <button type="button" class="btn small outline" aria-label="@member.Name аккаунтын басқару"
+                                    aria-haspopup="dialog" data-dialog="member-@member.Id">@Icon("sliders-horizontal",15) Басқару</button>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            <div class="member-pages">
+                <span>@list.Matches пайдаланушы</span>
+                @if (list.Pages > 1) {
+                    <div class="actions">
+                        @if (list.Number > 1) {
+                            <a class="square" asp-route-p="@(list.Number - 1)" asp-route-search="@Model.Search" asp-route-role="@Model.Role"
+                               asp-route-status="@Model.Status" aria-label="Алдыңғы бет">@Icon("arrow-left",17)</a>
+                        }
+                        <span>@list.Number / @list.Pages</span>
+                        @if (list.Number < list.Pages) {
+                            <a class="square" asp-route-p="@(list.Number + 1)" asp-route-search="@Model.Search" asp-route-role="@Model.Role"
+                               asp-route-status="@Model.Status" aria-label="Келесі бет">@Icon("arrow-right",17)</a>
+                        }
+                    </div>
+                }
+            </div>
+        } else {
+            <div class="empty">
+                @Icon(filtered ? "search" : "users",36)
+                <h3>@(filtered ? "Пайдаланушы табылмады" : "Әзірге ешкім тіркелмеген")</h3>
+                @if (filtered) { <a asp-page="/Users" class="btn outline">Сүзгілерді тазарту</a> }
+                else { <p>Студенттер мен оқытушылар тіркелгенде осы тізімде көрінеді.</p> }
+            </div>
+        }
+    </section>
+</section>
+@foreach (var member in list.Members) {
+    <dialog class="member-dialog" id="member-@member.Id" aria-labelledby="title-@member.Id">
+        <div class="line">
+            <h2 id="title-@member.Id">Аккаунтты басқару</h2>
+            <button type="button" class="square" data-close aria-label="Жабу">@Icon("x")</button>
+        </div>
+        <div class="member-identity">
+            <span class="tile purple">@Icon("user-round",20)</span>
+            <div><strong>@member.Name</strong><small>@member.Email</small></div>
+        </div>
+        <form method="post">
+            <input type="hidden" name="id" value="@member.Id"/>
+            <input type="hidden" name="revision" value="@member.Revision"/>
+            <input type="hidden" name="Search" value="@Model.Search"/>
+            <input type="hidden" name="Role" value="@Model.Role"/>
+            <input type="hidden" name="Status" value="@Model.Status"/>
+            <input type="hidden" name="P" value="@list.Number"/>
+            <label class="field">Пайдаланушы рөлі
+                <select name="newRole">
+                    <option value="student" selected="@(member.Role=="student")">Студент</option>
+                    <option value="teacher" selected="@(member.Role=="teacher")">Оқытушы</option>
+                </select>
+            </label>
+            <label class="field">Кабинетке кіру
+                <select name="newStatus">
+                    <option value="active" selected="@(!member.Blocked)">Рұқсат беру</option>
+                    <option value="blocked" selected="@member.Blocked">Бұғаттау</option>
+                </select>
+            </label>
+            <p class="muted">Өзгеріс енгізсеңіз, пайдаланушы жүйеден шығады. Бұғаттау кезінде жарияланған сауалнамалар жауап қабылдай береді.</p>
+            <div class="actions end">
+                <button type="button" class="btn outline" data-close>Бас тарту</button>
+                <button class="btn primary">@Icon("check",16) Сақтау</button>
+            </div>
+        </form>
+    </dialog>
+}
