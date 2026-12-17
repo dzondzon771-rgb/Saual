@@ -38,6 +38,7 @@
                     <summary class="profile"><span class="avatar">@((User.Identity?.Name ?? "А").FirstOrDefault())</span><span class="profile-name">@(User.Identity?.Name ?? "Аккаунт")</span>@Icon("chevron-down",16)</summary>
                     <div class="pop">
                         <a asp-page="/Home">@Icon("external-link",17) Басты бет</a>
+                        @if(User.IsInRole("SuperAdmin") || User.IsInRole("Admin")){<a asp-page="/SuperAdmin">@Icon("settings",17) Әкімші панелі</a>}
                         
                         <button data-dialog="help">@Icon("circle-help",17) Нұсқаулық</button>
                         @if (User.Identity?.IsAuthenticated == true) {

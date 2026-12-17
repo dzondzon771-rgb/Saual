@@ -1,0 +1,48 @@
+@page "/superadmin"
+@model SuperAdminModel
+@{ViewData["Title"]="Әкімші панелі";ViewData["Nav"]="superadmin";}
+<div class="platform-admin">
+<section class="hero"><div><span class="landing-eyebrow">@Icon("lock-keyhole",16) PLATFORM ADMIN</span><h1>Әкімші панелі</h1><p>Барлық аккаунттар мен сауалнамаларды бір жерден басқарыңыз.</p><a class="btn outline" asp-page="/Index">Жеке кабинет @Icon("arrow-right",18)</a></div></section>
+<div class="metrics">
+<div class="metric card"><span class="tile purple">@Icon("users",24)</span><div><span>Аккаунттар</span><strong>@Model.Accounts.Count</strong></div></div>
+<div class="metric card"><span class="tile blue">@Icon("clipboard-list",24)</span><div><span>Сауалнамалар</span><strong>@Model.Surveys.Count</strong></div></div>
+<div class="metric card"><span class="tile teal">@Icon("chart-column",24)</span><div><span>Жауаптар</span><strong>@Model.Surveys.Sum(x=>x.Total)</strong></div></div>
+<div class="metric card"><span class="tile amber">@Icon("lock-keyhole",24)</span><div><span>Бұғатталған</span><strong>@Model.Accounts.Count(x=>x.Blocked)</strong></div></div>
+</div>
+<section class="card padded admin-section">
+<div class="section-heading"><div><span class="section-kicker">ПАЙДАЛАНУШЫЛАР</span><h2>Аккаунттарды басқару</h2></div><p>Құпиясөздер көрсетілмейді. Бұғатталған аккаунт жүйеге кіре алмайды.</p></div>
+<div class="admin-rows">
+@foreach(var a in Model.Accounts)
+{
+ <article class="admin-entry">
+ <div class="admin-ident"><span class="tile purple">@Icon("user-round",22)</span><div><strong>@a.DisplayName</strong><p class="muted">@@@a.Login · @a.Role</p></div></div>
+ <div class="admin-info"><span class="status @(a.Blocked?"closed":"live")">@(a.Blocked?"Бұғатталған":"Белсенді")</span><span>@a.Surveys сауалнама</span><span>@a.Responses жауап</span></div>
+ @if(a.Id!=Model.CurrentId && a.Role!="SuperAdmin" && (Model.IsOwner || a.Role=="User"))
+ {
+ <div class="admin-actions">
+ <form method="post" asp-page-handler="Account"><input type="hidden" name="id" value="@a.Id"/><button name="command" value="@(a.Blocked?"unblock":"block")" class="btn outline small">@(a.Blocked?"Бұғаттан шығару":"Бұғаттау")</button></form>
+ @if(Model.IsOwner)
+ {<form method="post" asp-page-handler="Account"><input type="hidden" name="id" value="@a.Id"/><button name="command" value="@(a.Role=="Admin"?"revoke":"grant")" class="btn outline small">@(a.Role=="Admin"?"Рөлді алу":"Әкімші ету")</button></form>}
+ <details class="admin-delete"><summary>Жою</summary><form method="post" asp-page-handler="Account"><input type="hidden" name="id" value="@a.Id"/><input type="hidden" name="command" value="delete"/><label><input type="checkbox" name="confirm" value="true" required/> Аккаунт пен оның сауалнамаларын біржола жоюды растаймын.</label><button class="btn danger small">Жоюды растау</button></form></details>
+ </div>
+ }
+ </article>
+}
+</div>
+</section>
+<section class="card padded admin-section">
+<div class="section-heading"><div><span class="section-kicker">САУАЛНАМАЛАР</span><h2>Барлық сауалнамалар</h2></div><p>Жарияланған сауалнамаларды тоқтату, ашу немесе жою.</p></div>
+@if(Model.Surveys.Count==0){<p class="muted">Әзірге сауалнама жоқ.</p>}
+@foreach(var s in Model.Surveys)
+{
+ <article class="admin-entry">
+ <div class="admin-ident"><span class="tile blue">@Icon("clipboard-list",22)</span><div><strong>@s.Title</strong><p class="muted">@DateStamp(s.Created)</p></div></div>
+ <div class="admin-info"><span class="status @StateClass(s.State)">@s.State.Kk()</span><span>@s.Total жауап</span><span>@s.Questions сұрақ</span></div>
+ <div class="admin-actions">
+ <form method="post" asp-page-handler="Survey"><input type="hidden" name="id" value="@s.Id"/><input type="hidden" name="revision" value="@s.Revision"/><input type="hidden" name="total" value="@s.Total"/><button class="btn outline small" name="command" value="@(s.State==SurveyState.Live?"close":"open")">@(s.State==SurveyState.Live?"Тоқтату":"Жариялау")</button></form>
+ <details class="admin-delete"><summary>Жою</summary><form method="post" asp-page-handler="Survey"><input type="hidden" name="id" value="@s.Id"/><input type="hidden" name="revision" value="@s.Revision"/><input type="hidden" name="total" value="@s.Total"/><input type="hidden" name="command" value="delete"/><label><input type="checkbox" name="confirm" value="true" required/> Сауалнама мен барлық жауапты жоюды растаймын.</label><button class="btn danger small">Жоюды растау</button></form></details>
+ </div>
+ </article>
+}
+</section>
+</div>

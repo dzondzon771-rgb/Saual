@@ -23,7 +23,10 @@ var location=string.IsNullOrWhiteSpace(database)?Path.Combine(data,"saual.db"):d
 var store=new SurveyStore(location);
 store.Initialize(builder.Configuration["SAUAL_SAMPLES"]!="0");
 builder.Services.AddSingleton(store);
-builder.Services.AddSingleton(new AccountStore(location));
+var accounts=new AccountStore(location);
+accounts.Initialize(builder.Configuration["SAUAL_ADMIN_PASSWORD"]);
+builder.Services.AddSingleton(accounts);
+builder.Services.AddAuthorization(o=>o.AddPolicy("PlatformAdmin",p=>p.RequireRole("SuperAdmin","Admin")));
 builder.Services.Configure<FormOptions>(o => { o.ValueCountLimit=1600; });
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o =>
 {
@@ -33,12 +36,21 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     o.Cookie.HttpOnly=true;
     o.Cookie.SameSite=SameSiteMode.Lax;
     if(!string.IsNullOrWhiteSpace(database)) o.Cookie.SecurePolicy=CookieSecurePolicy.Always;
-    o.Events.OnValidatePrincipal=ctx=>{if(string.IsNullOrEmpty(ctx.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))ctx.RejectPrincipal();return Task.CompletedTask;};
+    o.AccessDeniedPath="/denied";
+    o.Events.OnValidatePrincipal=ctx=>{
+        var id=ctx.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        var account=string.IsNullOrEmpty(id)?null:accounts.Find(id);
+        if(account==null || account.Blocked || !ctx.Principal!.IsInRole(account.Role))
+            ctx.RejectPrincipal();
+        return Task.CompletedTask;
+    };
 });
 bool secured = !string.IsNullOrWhiteSpace(builder.Configuration["SAUAL_ADMIN_PASSWORD"]);
 builder.Services.AddRazorPages(options =>
 {
     options.Conventions.AuthorizeFolder("/");
+    options.Conventions.AuthorizePage("/SuperAdmin","PlatformAdmin");
+    options.Conventions.AllowAnonymousToPage("/Denied");
     options.Conventions.AllowAnonymousToPage("/Home");
     options.Conventions.AllowAnonymousToPage("/Register");
     options.Conventions.AllowAnonymousToPage("/Login");

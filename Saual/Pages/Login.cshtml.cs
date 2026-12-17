@@ -17,11 +17,11 @@ public class LoginModel(AccountStore accounts):PageModel
         var a=accounts.Authenticate(login,password);
         if(a==null){await Task.Delay(400);Failed=true;return Page();}
         await SignInAccount(HttpContext,a);
-        return Url.IsLocalUrl(returnUrl)?LocalRedirect(returnUrl!):RedirectToPage("/Index");
+        return Url.IsLocalUrl(returnUrl)?LocalRedirect(returnUrl!):RedirectToPage(a.Role is "Admin" or "SuperAdmin"?"/SuperAdmin":"/Index");
     }
     internal static Task SignInAccount(HttpContext ctx,Account a)
     {
-        var id=new ClaimsIdentity(new[]{new Claim(ClaimTypes.NameIdentifier,a.Id),new Claim(ClaimTypes.Name,a.DisplayName)},CookieAuthenticationDefaults.AuthenticationScheme);
+        var id=new ClaimsIdentity(new[]{new Claim(ClaimTypes.NameIdentifier,a.Id),new Claim(ClaimTypes.Name,a.DisplayName),new Claim(ClaimTypes.Role,a.Role)},CookieAuthenticationDefaults.AuthenticationScheme);
         return ctx.SignInAsync(new ClaimsPrincipal(id),new AuthenticationProperties{IsPersistent=true});
     }
     public async Task<IActionResult> OnPostLogoutAsync(){await HttpContext.SignOutAsync();return RedirectToPage("/Home");}

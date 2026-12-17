@@ -88,6 +88,7 @@ try
     var extendedStats=Statistics.Calculate(extendedResult.Survey,extendedResult.Rows);
     Check(extendedStats[0].Distribution[0].Percent==100 && extendedStats[1].Comments.Single()=="Жауап","Жаңа сұрақ түрлерінің статистикасы");
     var accounts=new AccountStore(Path.Combine(root,"test.db"));
+    accounts.Initialize("owner-test-password");
     var alice=accounts.Register("alice123","Alice","test-password-1");
     var bob=accounts.Register("bob123","Bob","test-password-2");
     Check(accounts.Authenticate("ALICE123","test-password-1")?.Id==alice.Id && accounts.Authenticate("alice123","bad")==null,"Логин және құпиясөз");
@@ -101,6 +102,15 @@ try
     db.Submit(privateId,1,Guid.NewGuid(),second,bob.Id);
     Reject(()=>db.Submit(privateId,1,Guid.NewGuid(),first,bob.Id),"Бір аккаунт бір жауап");
     Check(db.Results(privateId,alice.Id)!.Value.Rows.Count==2,"Екі қатысушының жауабы");
+    var ownerAccount=accounts.Authenticate(AccountStore.OwnerLogin,"owner-test-password")!;
+    Check(ownerAccount.Role=="SuperAdmin","Бас әкімші рөлі");
+    Reject(()=>accounts.Manage(alice.Id,bob.Id,"block"),"Қарапайым аккаунтқа әкімші әрекеті тыйым салынған");
+    accounts.Manage(ownerAccount.Id,bob.Id,"block");
+    Check(accounts.Authenticate("bob123","test-password-2")==null,"Бұғатталған аккаунт кірмейді");
+    accounts.Manage(ownerAccount.Id,bob.Id,"unblock");
+    accounts.Manage(ownerAccount.Id,bob.Id,"grant");
+    Check(accounts.Authenticate("bob123","test-password-2")?.Role=="Admin","Әкімші рөлін беру");
+    accounts.Manage(ownerAccount.Id,bob.Id,"revoke");
     var demo=new SurveyStore(Path.Combine(root,"demo.db"));
     demo.Initialize(true);
     var list=demo.All();
